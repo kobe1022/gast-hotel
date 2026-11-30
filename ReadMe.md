@@ -67,3 +67,20 @@ pnpm run hello
 Im Webbrowser unter `http://localhost:3000` erscheint `{"msg":"Hello World"}`. Mit
 `<Strg>c` wird der Server beendet. `pnpm run hello` startet ihn im _Watch_-Modus, d.h. bei
 Codeänderungen wird er automatisch neu gestartet.
+
+## Konfiguration
+
+Die Konfiguration steht in `src/config/config.toml` und wird mit _c12_ gelesen und mit _Zod_
+geprüft. Fehlt ein Wert, gilt der Default aus `src/config/config.mts`, z.B. Port 3000. Die
+Abschnitte sind `[server]`, `[db]`, `[keycloak]`, `[mail]` und `[log]`; sie werden erst mit den
+jeweiligen Aufgaben benutzt.
+
+Umgebungsvariablen stehen in der Datei `.env`, die nicht eingecheckt wird. Als Vorlage dient
+`.env.example`:
+
+```shell
+copy .env.example .env
+```
+
+Das Client Secret für Keycloak in `.env` ist ein Platzhalter und wird nach dem Einrichten von
+Keycloak durch das echte Secret ersetzt.
