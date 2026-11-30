@@ -1,0 +1,22 @@
+' Preview durch <Alt>d
+
+@startuml Use Cases
+
+actor Besucher
+actor Gast
+actor Admin
+
+rectangle gast {
+    Besucher --> (Gast suchen)
+    Gast --> (Gast suchen)
+    Gast --> (Gast anlegen)
+    Gast --> (Gast ändern)
+    Gast --> (Buchung ansehen)
+    Admin --> (Gast suchen)
+    Admin --> (Gast anlegen)
+    Admin --> (Gast ändern)
+    Admin --> (Gast löschen)
+    Admin --> (Buchung ansehen)
+}
+
+@enduml

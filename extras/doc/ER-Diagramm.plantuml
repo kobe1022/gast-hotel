@@ -1,0 +1,60 @@
+' Preview durch <Alt>d
+
+@startuml ER Diagramm
+
+' hide the spot
+hide circle
+
+' evtl. Probleme mit Kraehenfuessen vermeiden
+skinparam linetype ortho
+
+entity "Gast" {
+  * id: integer <<generated>>
+  --
+  * version: integer
+  * vorname: text
+  * nachname: text
+  * email: text <<unique>>
+  * treuestufe: integer
+  * has_newsletter: boolean
+    geburtsdatum: date
+    homepage: text
+  * username: text
+  * erzeugt: timestamp
+  * aktualisiert: timestamp
+}
+
+entity "Adresse" {
+  * id: integer <<generated>>
+  --
+  * plz: text
+  * ort: text
+  * **gast_id**: integer <<FK>>
+}
+
+entity "Buchung" {
+  * id: integer <<generated>>
+  --
+  * betrag: number
+  * waehrung: text
+  * zimmerkategorie: text
+  * verpflegung: text
+  * zahlungsart: text
+  * anreise: date
+  * abreise: date
+  * anzahl_gaeste: integer
+  * **gast_id**: integer <<FK>>
+}
+
+Gast ||..o| Adresse
+Gast ||..o{ Buchung
+
+note bottom of Buchung
+  zimmerkategorie: EINZELZIMMER, DOPPELZIMMER, FAMILIENZIMMER,
+  JUNIOR_SUITE, SUITE, PRESIDENTIAL_SUITE
+  verpflegung: UEBERNACHTUNG, FRUEHSTUECK, HALBPENSION,
+  VOLLPENSION, ALL_INCLUSIVE
+  zahlungsart: KREDITKARTE, BAR, UEBERWEISUNG, PAYPAL
+end note
+
+@enduml

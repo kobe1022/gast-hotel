@@ -1,0 +1,53 @@
+' Preview durch <Alt>d
+
+@startuml Domain Storytelling
+
+' https://github.com/tmorin/plantuml-libs
+' https://github.com/tmorin/plantuml-libs/blob/master/distribution/fontawesome/Regular/README.md
+' https://github.com/tmorin/plantuml-libs/blob/master/distribution/fontawesome/Solid/README.md
+' https://fontawesome.com/icons
+' alternativ: https://github.com/johthor/DomainStory-PlantUML
+
+!$Story_Layout = "top-to-bottom"
+
+!include https://raw.githubusercontent.com/tmorin/plantuml-libs/master/distribution/domainstorytelling/single.puml
+
+Title("Ein Hotelzimmer buchen")
+
+include("domainstorytelling/Actor/User")
+
+include("fontawesome/Solid/Laptop")
+include("fontawesome/Regular/CommentDots")
+include("fontawesome/Solid/At")
+include("fontawesome/Solid/CreditCard")
+include("fontawesome/Solid/Check")
+
+User("gast", "Gast")
+CommentDots("anfrage")
+User("rezeption", "Rezeption")
+Laptop("system", "Gast-Service")
+At("gastdaten")
+At("buchungsdaten")
+CreditCard("zahlung")
+At("bestaetigung")
+Check("anreise")
+
+gast -right-> anfrage : Activity("1", "fragt ein Zimmer an")
+anfrage -right-> rezeption
+
+rezeption --> gastdaten : Activity("2", "Gast anlegen\noder suchen")
+gastdaten --> system
+
+rezeption --> buchungsdaten : Activity("3", "Buchung anlegen")
+buchungsdaten --> system
+
+gast --> zahlung : Activity("4", "wählt die Zahlungsart")
+zahlung -right-> rezeption
+
+system --> bestaetigung : Activity("5", "bestätigt die Buchung\nper E-Mail")
+bestaetigung --> gast
+
+gast --> anreise : Activity("6", "reist an")
+anreise --> rezeption
+
+@enduml
