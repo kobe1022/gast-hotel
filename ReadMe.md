@@ -9,3 +9,34 @@ GitHub Projects.
 - Node.js als Laufzeit
 - pnpm als Paketmanager und Task Runner (kein npm, kein Bun)
 - Docker für PostgreSQL und Keycloak
+- Visual Studio Code mit den empfohlenen Erweiterungen (siehe
+  [ReadMe.vscode.md](ReadMe.vscode.md))
+- Bruno für die REST- und GraphQL-Aufrufe
+- k6 für die Lasttests
+
+Die Anleitung ist für _Windows 11_. Für andere Betriebssysteme sind Anpassungen
+notwendig.
+
+## Vorbereitung der Installation
+
+- Das Projekt _nicht_ in einem Pfad mit _Leerzeichen_ installieren. Viele
+  JavaScript-Bibliotheken werden unter Linux entwickelt, dort benutzt man keine
+  Leerzeichen in Pfaden. Das Projekt auch nicht auf dem _Desktop_ ablegen.
+- Bei [GitHub](https://github.com) registrieren, falls man dort noch nicht
+  registriert ist.
+
+## Werkzeuge prüfen
+
+In einer Shell sollten die folgenden Kommandos jeweils eine Version anzeigen:
+
+```shell
+node --version
+pnpm --version
+docker --version
+k6 version
+git --version
+code --version
+```
+
+Die Erweiterungen für Visual Studio Code stehen in `.vscode/extensions.json`.
+In VS Code erscheint beim Öffnen des Ordners der Hinweis, sie zu installieren.

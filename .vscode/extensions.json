@@ -1,0 +1,30 @@
+{
+  "recommendations": [
+    "asciidoctor.asciidoctor-vscode",
+    "aaron-bond.better-comments",
+    "ms-azuretools.vscode-containers",
+    "docker.docker",
+    "mikestead.dotenv",
+    "editorconfig.editorconfig",
+    "usernamehw.errorlens",
+    "tamasfe.even-better-toml",
+    "eamodio.gitlens",
+    "mhutchie.git-graph",
+    "donjayamanne.githistory",
+    "graphql.vscode-graphql",
+    "graphql.vscode-graphql-syntax",
+    "hashicorp.hcl",
+    "davidanson.vscode-markdownlint",
+    "pkief.material-icon-theme",
+    "jebbs.plantuml",
+    "ms-ossdata.vscode-pgsql",
+    "oxc.oxc-vscode",
+    "yoavbls.pretty-ts-errors",
+    "mechatroner.rainbow-csv",
+    "gruntfuggly.todo-tree",
+    "pmneo.tsimporter",
+    "pflannery.vscode-versionlens",
+    "vitest.explorer",
+    "redhat.vscode-yaml"
+  ]
+}
