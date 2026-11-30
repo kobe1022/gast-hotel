@@ -54,3 +54,16 @@ pnpm tsc
 (die Lock-Datei wird eingecheckt, `package-lock.json` gibt es nicht). `pnpm tsc` übersetzt
 den TypeScript-Code nach `dist`. Die erlaubten Versionen von Node.js und pnpm stehen in
 `package.json` unter `engines`.
+
+## Einfacher Server (Hello World)
+
+`src/index-hello.mts` ist ein minimaler Server mit Hono, der bei `GET /` ein JSON-Dokument
+liefert:
+
+```shell
+pnpm run hello
+```
+
+Im Webbrowser unter `http://localhost:3000` erscheint `{"msg":"Hello World"}`. Mit
+`<Strg>c` wird der Server beendet. `pnpm run hello` startet ihn im _Watch_-Modus, d.h. bei
+Codeänderungen wird er automatisch neu gestartet.
