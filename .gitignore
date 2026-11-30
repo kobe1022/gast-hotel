@@ -21,6 +21,7 @@ extras/compose/keycloak/tls/key.pem
 extras/compose/postgres/password.txt
 extras/compose/postgres/init/tls/server.key
 src/config/tls/key.pem
+src/config/tls/certificate.crt
 extras/bruno/gast/environments/*.local.yml
 sonar-project.properties
 

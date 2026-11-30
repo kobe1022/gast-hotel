@@ -1,0 +1,57 @@
+import { app } from './app.mts';
+import { createSecureServer } from 'node:http2';
+import { getConfig } from './config/config.mts';
+import process from 'node:process';
+import { readFile } from 'node:fs/promises';
+import { serve } from '@hono/node-server';
+
+// "Top-level await"
+const config = await getConfig();
+
+// Destructuring
+const { allowHTTP1, certFile, keyFile, nodeEnv, port } = config.server;
+
+if (nodeEnv === 'development' || nodeEnv === 'test') {
+    // selbst-signiertes Zertifikat: Umgebungsvariable NODE_TLS_REJECT_UNAUTHORIZED setzen
+    process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
+}
+
+// app.fetch ist ist eine Funktion passend zur Signatur von fetch von @hono/node-server (s.u.):
+// (request: Request) => Response | Promise<Response>
+// Innerhalb von Hono erfolgt dann das Dispatching zu einer Route fuer GET, POST, usw.
+const { fetch } = app;
+
+// fetch: Request-Handler fuer den Node-Server mit Signatur gemaess Fetch-API von ES2015
+// d.h. eine Funktion, die einen Request empfaengt und einen Response produziert:
+// async function handler(req: Request): Promise<Response> { ... }
+// https://hono.dev/docs/getting-started/nodejs#http2
+// curl -v -k --http2 --tlsv1.3 -H 'Accept: application/json' https://localhost:3000/
+
+// public/private keys und Zertifikat fuer TLS
+const key = await readFile(keyFile, { encoding: 'utf8' });
+const cert = await readFile(certFile, { encoding: 'utf8' });
+
+serve(
+    {
+        // Shorthand Property
+        fetch,
+        port,
+        createServer: createSecureServer,
+        serverOptions: {
+            key,
+            cert,
+            minVersion: 'TLSv1.3',
+            maxVersion: 'TLSv1.3',
+            // Bruno und Angular HttpClient kann nur HTTP 1.1: https://github.com/usebruno/bruno/issues/1728
+            allowHTTP1,
+        },
+    },
+    (info) => {
+        console.log(`Der Server ist mit HTTPS und Port ${info.port} gestartet`);
+    },
+);
+
+// KEINE asynchrone Funktion
+process.on('SIGINT', () => {
+    console.log('Der Server wird heruntergefahren.');
+});

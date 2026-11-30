@@ -84,3 +84,34 @@ copy .env.example .env
 
 Das Client Secret für Keycloak in `.env` ist ein Platzhalter und wird nach dem Einrichten von
 Keycloak durch das echte Secret ersetzt.
+
+## Server mit TLS (HTTPS)
+
+Der Server `src/index.mts` läuft mit HTTPS (HTTP/2, TLS 1.3, durch `allowHTTP1` auch HTTP/1.1).
+Zertifikat und privater Schlüssel liegen in `src/config/tls` und werden _nicht_ eingecheckt.
+Jeder erzeugt sie einmalig selbst, hier als selbst-signiertes Zertifikat für `localhost`:
+
+```shell
+openssl req -x509 -newkey rsa:4096 -nodes -keyout src/config/tls/key.pem -out src/config/tls/certificate.crt -days 825 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+```
+
+Danach `.env` anlegen (siehe oben), übersetzen und starten:
+
+```shell
+pnpm tsc
+pnpm start
+```
+
+`pnpm run dev` startet den Server im _Watch_-Modus mit dem übersetzten Code, `pnpm run dev:ts`
+mit dem TypeScript-Code direkt. `pnpm tsc` kopiert `config.toml` und die TLS-Dateien nach `dist`
+(Skript `copy-resources`).
+
+Der Aufruf prüft HTTPS und TLS 1.3. Wegen des selbst-signierten Zertifikats braucht `curl` die
+Option `-k`:
+
+```shell
+curl -k --tlsv1.3 https://localhost:3000/
+```
+
+Als Antwort kommt `{"msg":"Hello World"}`. Ein Aufruf mit `http://` oder mit TLS 1.2 wird
+abgelehnt.
