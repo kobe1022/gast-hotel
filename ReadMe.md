@@ -40,3 +40,17 @@ code --version
 
 Die Erweiterungen für Visual Studio Code stehen in `.vscode/extensions.json`.
 In VS Code erscheint beim Öffnen des Ordners der Hinweis, sie zu installieren.
+
+## Pakete installieren und übersetzen
+
+Im Projektverzeichnis in einer Shell:
+
+```shell
+pnpm install
+pnpm tsc
+```
+
+`pnpm install` installiert die Pakete aus `package.json` und legt `pnpm-lock.yaml` an
+(die Lock-Datei wird eingecheckt, `package-lock.json` gibt es nicht). `pnpm tsc` übersetzt
+den TypeScript-Code nach `dist`. Die erlaubten Versionen von Node.js und pnpm stehen in
+`package.json` unter `engines`.
