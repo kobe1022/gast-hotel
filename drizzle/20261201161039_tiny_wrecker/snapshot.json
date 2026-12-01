@@ -1,0 +1,734 @@
+{
+  "type": "base",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "92bb5014-365d-4b22-9b19-b0177503fcec",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_schema",
+      "statementTarget": [
+        "schema",
+        "gast"
+      ],
+      "writes": [
+        "s|sch|gast",
+        "n|sch|gast",
+        "e|sch|gast"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "gast",
+        "verpflegung"
+      ],
+      "writes": [
+        "s|enum|gast.verpflegung",
+        "n|enum|gast.verpflegung",
+        "e|enum|gast.verpflegung",
+        "n|type|gast.verpflegung"
+      ],
+      "reads": [
+        "n|sch|gast"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "gast",
+        "zahlungsart"
+      ],
+      "writes": [
+        "s|enum|gast.zahlungsart",
+        "n|enum|gast.zahlungsart",
+        "e|enum|gast.zahlungsart",
+        "n|type|gast.zahlungsart"
+      ],
+      "reads": [
+        "n|sch|gast"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "gast",
+        "zimmerkategorie"
+      ],
+      "writes": [
+        "s|enum|gast.zimmerkategorie",
+        "n|enum|gast.zimmerkategorie",
+        "e|enum|gast.zimmerkategorie",
+        "n|type|gast.zimmerkategorie"
+      ],
+      "reads": [
+        "n|sch|gast"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "gast",
+        "adresse"
+      ],
+      "writes": [
+        "s|tbl|gast.adresse",
+        "n|tbl|gast.adresse",
+        "e|tbl|gast.adresse",
+        "n|rel|gast.adresse",
+        "n|type|gast.adresse",
+        "n|rel|gast.adresse_pkey",
+        "n|rel|gast.adresse_gast_id_key"
+      ],
+      "reads": [
+        "n|sch|gast"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "gast",
+        "buchung"
+      ],
+      "writes": [
+        "s|tbl|gast.buchung",
+        "n|tbl|gast.buchung",
+        "e|tbl|gast.buchung",
+        "n|rel|gast.buchung",
+        "n|type|gast.buchung",
+        "n|rel|gast.buchung_pkey"
+      ],
+      "reads": [
+        "n|sch|gast",
+        "n|enum|gast.zimmerkategorie",
+        "n|enum|gast.verpflegung",
+        "n|enum|gast.zahlungsart"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "gast",
+        "gast"
+      ],
+      "writes": [
+        "s|tbl|gast.gast",
+        "n|tbl|gast.gast",
+        "e|tbl|gast.gast",
+        "n|rel|gast.gast",
+        "n|type|gast.gast",
+        "n|rel|gast.gast_pkey",
+        "n|rel|gast.gast_email_key"
+      ],
+      "reads": [
+        "n|sch|gast"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "gast",
+        "buchung",
+        "buchung_gast_id_idx"
+      ],
+      "writes": [
+        "s|idx|gast.buchung_gast_id_idx",
+        "n|idx|gast.buchung_gast_id_idx",
+        "e|idx|gast.buchung_gast_id_idx",
+        "n|rel|gast.buchung_gast_id_idx"
+      ],
+      "reads": [
+        "n|tbl|gast.buchung",
+        "n|sch|gast",
+        "n|col|gast.buchung.gast_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "gast",
+        "adresse"
+      ],
+      "writes": [
+        "s|fk|gast.adresse.adresse_gast_id_fkey",
+        "n|fk|gast.adresse.adresse_gast_id_fkey",
+        "e|fk|gast.adresse.adresse_gast_id_fkey",
+        "n|con|gast.adresse.adresse_gast_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|gast.adresse",
+        "n|sch|gast",
+        "n|tbl|gast.gast",
+        "n|sch|gast",
+        "n|col|gast.adresse.gast_id",
+        "n|col|gast.gast.id",
+        "e|uniqueness|gast.gast.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "gast",
+        "buchung"
+      ],
+      "writes": [
+        "s|fk|gast.buchung.buchung_gast_id_fkey",
+        "n|fk|gast.buchung.buchung_gast_id_fkey",
+        "e|fk|gast.buchung.buchung_gast_id_fkey",
+        "n|con|gast.buchung.buchung_gast_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|gast.buchung",
+        "n|sch|gast",
+        "n|tbl|gast.gast",
+        "n|sch|gast",
+        "n|col|gast.buchung.gast_id",
+        "n|col|gast.gast.id",
+        "e|uniqueness|gast.gast.id"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "name": "gast",
+      "entityType": "schemas"
+    },
+    {
+      "schema": "gast",
+      "name": "adresse",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "gast",
+      "name": "buchung",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "gast",
+      "name": "gast",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "gast",
+      "name": "verpflegung",
+      "values": [
+        "UEBERNACHTUNG",
+        "FRUEHSTUECK",
+        "HALBPENSION",
+        "VOLLPENSION",
+        "ALL_INCLUSIVE"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "gast",
+      "name": "zahlungsart",
+      "values": [
+        "KREDITKARTE",
+        "BAR",
+        "UEBERWEISUNG",
+        "PAYPAL"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "gast",
+      "name": "zimmerkategorie",
+      "values": [
+        "EINZELZIMMER",
+        "DOPPELZIMMER",
+        "FAMILIENZIMMER",
+        "JUNIOR_SUITE",
+        "SUITE",
+        "PRESIDENTIAL_SUITE"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "gast",
+      "table": "adresse",
+      "name": "id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "type": "always",
+        "name": "adresse_id_seq",
+        "increment": "1",
+        "startWith": "1000",
+        "minValue": "1",
+        "maxValue": "2147483647",
+        "cache": 1,
+        "cycle": false
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "adresse",
+      "name": "plz",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "adresse",
+      "name": "ort",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "adresse",
+      "name": "gast_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "buchung",
+      "name": "id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "type": "always",
+        "name": "buchung_id_seq",
+        "increment": "1",
+        "startWith": "1000",
+        "minValue": "1",
+        "maxValue": "2147483647",
+        "cache": 1,
+        "cycle": false
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "buchung",
+      "name": "betrag",
+      "type": "numeric(10,2)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "buchung",
+      "name": "waehrung",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "buchung",
+      "name": "zimmerkategorie",
+      "type": "zimmerkategorie",
+      "typeSchema": "gast",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "buchung",
+      "name": "verpflegung",
+      "type": "verpflegung",
+      "typeSchema": "gast",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "buchung",
+      "name": "zahlungsart",
+      "type": "zahlungsart",
+      "typeSchema": "gast",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "buchung",
+      "name": "anreise",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "buchung",
+      "name": "abreise",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "buchung",
+      "name": "anzahl_gaeste",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "buchung",
+      "name": "gast_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "gast",
+      "name": "id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "type": "always",
+        "name": "gast_id_seq",
+        "increment": "1",
+        "startWith": "1000",
+        "minValue": "1",
+        "maxValue": "2147483647",
+        "cache": 1,
+        "cycle": false
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "gast",
+      "name": "version",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "gast",
+      "name": "vorname",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "gast",
+      "name": "nachname",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "gast",
+      "name": "email",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "gast",
+      "name": "treuestufe",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "gast",
+      "name": "has_newsletter",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "gast",
+      "name": "geburtsdatum",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "gast",
+      "name": "homepage",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "gast",
+      "name": "username",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "gast",
+      "name": "erzeugt",
+      "type": "timestamp",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "gast",
+      "name": "aktualisiert",
+      "type": "timestamp",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "gast",
+      "table": "buchung",
+      "name": "buchung_gast_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "gast_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "gast",
+      "table": "adresse",
+      "name": "adresse_gast_id_fkey",
+      "nameExplicit": true,
+      "columns": [
+        "gast_id"
+      ],
+      "schemaTo": "gast",
+      "tableTo": "gast",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "gast",
+      "table": "buchung",
+      "name": "buchung_gast_id_fkey",
+      "nameExplicit": true,
+      "columns": [
+        "gast_id"
+      ],
+      "schemaTo": "gast",
+      "tableTo": "gast",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "gast",
+      "table": "adresse",
+      "name": "adresse_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "gast",
+      "table": "buchung",
+      "name": "buchung_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "gast",
+      "table": "gast",
+      "name": "gast_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "gast",
+      "table": "adresse",
+      "name": "adresse_gast_id_key",
+      "nameExplicit": true,
+      "columns": [
+        "gast_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "gast",
+      "table": "gast",
+      "name": "gast_email_key",
+      "nameExplicit": true,
+      "columns": [
+        "email"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    }
+  ]
+}
