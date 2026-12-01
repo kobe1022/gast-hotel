@@ -146,3 +146,9 @@ pnpm run fmt:check
 
 `fmt` formatiert alle Dateien, `fmt:check` prüft nur und meldet Abweichungen. In VS Code
 formatiert die Erweiterung _Oxc_ beim Speichern (siehe `.vscode/settings.json`).
+
+### SonarQube
+
+Siehe `extras\compose\sonarqube\ReadMe.md`. Kurz: Server mit `docker compose up` im Ordner
+`extras\compose\sonarqube` starten, Token in `SONAR_TOKEN` setzen und mit `pnpm run sonar`
+analysieren. Das Ergebnis steht unter `http://localhost:9000`. Der Token steht nicht im Repo.
