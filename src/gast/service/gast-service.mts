@@ -1,7 +1,7 @@
-import { eq } from 'drizzle-orm';
-import { db } from '../../config/db.mts';
 import { adresseTable, gastTable } from '../../db/schema.mts';
 import { NotFoundError } from './errors.mts';
+import { db } from '../../config/db.mts';
+import { eq } from 'drizzle-orm';
 
 // nur 1:1 (Adresse), bei 1:n (Buchung) wuerde limit(1) weitere Zeilen abschneiden
 export const findById = async (id: number) => {
@@ -12,6 +12,8 @@ export const findById = async (id: number) => {
         .where(eq(gastTable.id, id))
         .limit(1);
 
-    if (row === undefined) throw new NotFoundError(`Kein Gast mit ID ${id}`);
+    if (row === undefined) {
+        throw new NotFoundError(`Kein Gast mit ID ${id}`);
+    }
     return { ...row.gast, adresse: row.adresse }; // Keys = SQL-Tabellennamen, nicht Variablennamen
 };

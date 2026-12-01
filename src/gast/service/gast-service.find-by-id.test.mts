@@ -1,36 +1,58 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { NotFoundError } from './errors.mts';
+import { findById } from './gast-service.mts';
 
-const limitMock = vi.fn();
-const whereMock = vi.fn(() => ({ limit: limitMock }));
-const leftJoinMock = vi.fn(() => ({ where: whereMock }));
-const fromMock = vi.fn(() => ({ leftJoin: leftJoinMock }));
-const selectMock = vi.fn(() => ({ from: fromMock }));
+// Hoisting: wird an den (Datei-) Anfang verschoben
+const { selectMock, fromMock, leftJoinMock, whereMock, limitMock } = vi.hoisted(() => {
+    return {
+        selectMock: vi.fn<(...args: unknown[]) => unknown>(),
+        fromMock: vi.fn<(...args: unknown[]) => unknown>(),
+        leftJoinMock: vi.fn<(...args: unknown[]) => unknown>(),
+        whereMock: vi.fn<(...args: unknown[]) => unknown>(),
+        limitMock: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+    };
+});
 
-vi.mock('../../config/db.mts', () => ({ db: { select: selectMock } }));
-
-const { findById } = await import('./gast-service.mts');
+// vi.mock() bewirkt Hoisting
+vi.mock(import('../../config/db.mts'), () => {
+    return {
+        db: {
+            select: selectMock,
+        } as unknown as typeof import('../../config/db.mts').db,
+    };
+});
 
 describe('gast-service: findById', () => {
-    it('liefert den Gast inkl. Adresse bei vorhandener ID', async () => {
-        limitMock.mockResolvedValueOnce([
-            {
-                gast: { id: 1000, nachname: 'Nagel' },
-                adresse: { plz: '76133', ort: 'Karlsruhe' },
-            },
-        ]);
+    beforeEach(() => {
+        vi.resetAllMocks();
 
-        const gast = await findById(1000);
-
-        expect(gast).toEqual({
-            id: 1000,
-            nachname: 'Nagel',
-            adresse: { plz: '76133', ort: 'Karlsruhe' },
-        });
+        // Mocking der Drizzle-Abfrage mit dem Ergebnis des Left Joins
+        selectMock.mockReturnValue({ from: fromMock });
+        fromMock.mockReturnValue({ leftJoin: leftJoinMock });
+        leftJoinMock.mockReturnValue({ where: whereMock });
+        whereMock.mockReturnValue({ limit: limitMock });
     });
 
-    it('wirft NotFoundError bei nicht vorhandener ID', async () => {
+    test('id vorhanden', async () => {
+        // given
+        const id = 1000;
+        const gast = { id, nachname: 'Nagel' };
+        const adresse = { plz: '76133', ort: 'Karlsruhe' };
+        limitMock.mockResolvedValueOnce([{ gast, adresse }]);
+
+        // when
+        const result = await findById(id);
+
+        // then
+        expect(result).toStrictEqual({ ...gast, adresse });
+    });
+
+    test('id nicht vorhanden', async () => {
+        // given
+        const id = 999_999;
         limitMock.mockResolvedValueOnce([]);
 
-        await expect(findById(999_999)).rejects.toThrow('Kein Gast mit ID 999999');
+        // when / then
+        await expect(findById(id)).rejects.toThrow(NotFoundError);
     });
 });

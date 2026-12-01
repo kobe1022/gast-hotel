@@ -1,7 +1,7 @@
 import { app } from './app.mts';
 import { createSecureServer } from 'node:http2';
-import { populate } from './config/dev/db-populate.mts';
 import { getConfig } from './config/config.mts';
+import { populate } from './config/dev/db-populate.mts';
 import process from 'node:process';
 import { readFile } from 'node:fs/promises';
 import { serve } from '@hono/node-server';

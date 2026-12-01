@@ -6,13 +6,17 @@ export const router = new Hono();
 
 router.get('/:id', async (c) => {
     const id = Number.parseInt(c.req.param('id'), 10);
-    if (Number.isNaN(id)) return c.notFound();
+    if (Number.isNaN(id)) {
+        return c.notFound();
+    }
 
     try {
         const gast = await findById(id);
         return c.json(gast);
     } catch (err) {
-        if (err instanceof NotFoundError) return c.notFound();
+        if (err instanceof NotFoundError) {
+            return c.notFound();
+        }
         throw err;
     }
 });

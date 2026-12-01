@@ -3,80 +3,49 @@
   "version": "9",
   "dialect": "postgres",
   "id": "92bb5014-365d-4b22-9b19-b0177503fcec",
-  "prevIds": [
-    "00000000-0000-0000-0000-000000000000"
-  ],
+  "prevIds": ["00000000-0000-0000-0000-000000000000"],
   "footprints": [
     {
       "statementType": "create_schema",
-      "statementTarget": [
-        "schema",
-        "gast"
-      ],
-      "writes": [
-        "s|sch|gast",
-        "n|sch|gast",
-        "e|sch|gast"
-      ]
+      "statementTarget": ["schema", "gast"],
+      "writes": ["s|sch|gast", "n|sch|gast", "e|sch|gast"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "gast",
-        "verpflegung"
-      ],
+      "statementTarget": ["enum", "gast", "verpflegung"],
       "writes": [
         "s|enum|gast.verpflegung",
         "n|enum|gast.verpflegung",
         "e|enum|gast.verpflegung",
         "n|type|gast.verpflegung"
       ],
-      "reads": [
-        "n|sch|gast"
-      ]
+      "reads": ["n|sch|gast"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "gast",
-        "zahlungsart"
-      ],
+      "statementTarget": ["enum", "gast", "zahlungsart"],
       "writes": [
         "s|enum|gast.zahlungsart",
         "n|enum|gast.zahlungsart",
         "e|enum|gast.zahlungsart",
         "n|type|gast.zahlungsart"
       ],
-      "reads": [
-        "n|sch|gast"
-      ]
+      "reads": ["n|sch|gast"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "gast",
-        "zimmerkategorie"
-      ],
+      "statementTarget": ["enum", "gast", "zimmerkategorie"],
       "writes": [
         "s|enum|gast.zimmerkategorie",
         "n|enum|gast.zimmerkategorie",
         "e|enum|gast.zimmerkategorie",
         "n|type|gast.zimmerkategorie"
       ],
-      "reads": [
-        "n|sch|gast"
-      ]
+      "reads": ["n|sch|gast"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "gast",
-        "adresse"
-      ],
+      "statementTarget": ["table", "gast", "adresse"],
       "writes": [
         "s|tbl|gast.adresse",
         "n|tbl|gast.adresse",
@@ -86,17 +55,11 @@
         "n|rel|gast.adresse_pkey",
         "n|rel|gast.adresse_gast_id_key"
       ],
-      "reads": [
-        "n|sch|gast"
-      ]
+      "reads": ["n|sch|gast"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "gast",
-        "buchung"
-      ],
+      "statementTarget": ["table", "gast", "buchung"],
       "writes": [
         "s|tbl|gast.buchung",
         "n|tbl|gast.buchung",
@@ -114,11 +77,7 @@
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "gast",
-        "gast"
-      ],
+      "statementTarget": ["table", "gast", "gast"],
       "writes": [
         "s|tbl|gast.gast",
         "n|tbl|gast.gast",
@@ -128,18 +87,11 @@
         "n|rel|gast.gast_pkey",
         "n|rel|gast.gast_email_key"
       ],
-      "reads": [
-        "n|sch|gast"
-      ]
+      "reads": ["n|sch|gast"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "gast",
-        "buchung",
-        "buchung_gast_id_idx"
-      ],
+      "statementTarget": ["index", "gast", "buchung", "buchung_gast_id_idx"],
       "writes": [
         "s|idx|gast.buchung_gast_id_idx",
         "n|idx|gast.buchung_gast_id_idx",
@@ -154,11 +106,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "gast",
-        "adresse"
-      ],
+      "statementTarget": ["table", "gast", "adresse"],
       "writes": [
         "s|fk|gast.adresse.adresse_gast_id_fkey",
         "n|fk|gast.adresse.adresse_gast_id_fkey",
@@ -177,11 +125,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "gast",
-        "buchung"
-      ],
+      "statementTarget": ["table", "gast", "buchung"],
       "writes": [
         "s|fk|gast.buchung.buchung_gast_id_fkey",
         "n|fk|gast.buchung.buchung_gast_id_fkey",
@@ -237,12 +181,7 @@
     {
       "schema": "gast",
       "name": "zahlungsart",
-      "values": [
-        "KREDITKARTE",
-        "BAR",
-        "UEBERWEISUNG",
-        "PAYPAL"
-      ],
+      "values": ["KREDITKARTE", "BAR", "UEBERWEISUNG", "PAYPAL"],
       "entityType": "enums"
     },
     {
@@ -649,14 +588,10 @@
       "table": "adresse",
       "name": "adresse_gast_id_fkey",
       "nameExplicit": true,
-      "columns": [
-        "gast_id"
-      ],
+      "columns": ["gast_id"],
       "schemaTo": "gast",
       "tableTo": "gast",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "entityType": "fks"
@@ -666,14 +601,10 @@
       "table": "buchung",
       "name": "buchung_gast_id_fkey",
       "nameExplicit": true,
-      "columns": [
-        "gast_id"
-      ],
+      "columns": ["gast_id"],
       "schemaTo": "gast",
       "tableTo": "gast",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "entityType": "fks"
@@ -682,9 +613,7 @@
       "schema": "gast",
       "table": "adresse",
       "name": "adresse_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -692,9 +621,7 @@
       "schema": "gast",
       "table": "buchung",
       "name": "buchung_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -702,9 +629,7 @@
       "schema": "gast",
       "table": "gast",
       "name": "gast_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -713,9 +638,7 @@
       "table": "adresse",
       "name": "adresse_gast_id_key",
       "nameExplicit": true,
-      "columns": [
-        "gast_id"
-      ],
+      "columns": ["gast_id"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
@@ -724,9 +647,7 @@
       "table": "gast",
       "name": "gast_email_key",
       "nameExplicit": true,
-      "columns": [
-        "email"
-      ],
+      "columns": ["email"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     }

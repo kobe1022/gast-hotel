@@ -1,6 +1,6 @@
+import { getConfig } from '../config/config.mts';
 import { join } from 'node:path';
 import { pino } from 'pino';
-import { getConfig } from '../config/config.mts';
 
 // "Top-level await"
 const config = await getConfig();

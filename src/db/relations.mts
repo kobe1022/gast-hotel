@@ -1,9 +1,8 @@
-import { defineRelations } from 'drizzle-orm';
 import { adresseTable, buchungTable, gastTable } from './schema.mts';
+import { defineRelations } from 'drizzle-orm';
 
-export const relations = defineRelations(
-    { adresseTable, buchungTable, gastTable },
-    (rel) => ({
+export const relations = defineRelations({ adresseTable, buchungTable, gastTable }, (rel) => {
+    return {
         gastTable: {
             adresseTable: rel.one.adresseTable(),
             buchungTable: rel.many.buchungTable(),
@@ -20,5 +19,5 @@ export const relations = defineRelations(
                 to: rel.gastTable.id,
             }),
         },
-    }),
-);
+    };
+});

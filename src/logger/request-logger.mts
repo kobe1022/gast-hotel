@@ -5,5 +5,5 @@ const logger = getLogger('requestLogger');
 
 export const requestLogger = createMiddleware(async (c, next) => {
     logger.debug('method=%s, url=%s', c.req.method, c.req.url);
-    await next();
+    return await next();
 });
