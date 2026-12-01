@@ -29,3 +29,11 @@ blockExoticSubdeps: true
 # Kein Unterverzeichnis node_modules/.pnpm, sondern Sym-Links nach $env:LOCALAPPDATA\pnpm\store\v11
 # https://pnpm.io/settings/node-modules#enableglobalvirtualstore
 #enableGlobalVirtualStore = true
+
+# Sicherheitsluecke GHSA-g3hv-75wg-m249 in minimatch (>=7 <11.0.1), den typedoc 0.28 mitbringt
+# https://pnpm.io/settings/dependency-resolution#overrides
+overrides:
+  typedoc>minimatch: 11.0.10
+
+minimumReleaseAgeExclude:
+  - minimatch@11.0.10
