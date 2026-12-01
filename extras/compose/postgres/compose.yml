@@ -14,6 +14,8 @@ services:
       # ab postgres:18 liegt das Datenverzeichnis unter .../18/docker,
       # deshalb /var/lib/postgresql und nicht mehr .../postgresql/data mounten
       - pg_data:/var/lib/postgresql
+      # CSV-Dateien fuer COPY in src/config/postgresql/copy-csv.sql (Pfad /csv/*.csv)
+      - ./init/gast/csv:/csv:ro
     healthcheck:
       test: [CMD, pg_isready, --username=postgres]
       interval: 5s

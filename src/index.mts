@@ -1,5 +1,6 @@
 import { app } from './app.mts';
 import { createSecureServer } from 'node:http2';
+import { populate } from './config/dev/db-populate.mts';
 import { getConfig } from './config/config.mts';
 import process from 'node:process';
 import { readFile } from 'node:fs/promises';
@@ -15,6 +16,9 @@ if (nodeEnv === 'development' || nodeEnv === 'test') {
     // selbst-signiertes Zertifikat: Umgebungsvariable NODE_TLS_REJECT_UNAUTHORIZED setzen
     process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
 }
+
+// nur aktiv, wenn config.db.populate (config.toml) gesetzt ist
+await populate();
 
 // app.fetch ist ist eine Funktion passend zur Signatur von fetch von @hono/node-server (s.u.):
 // (request: Request) => Response | Promise<Response>

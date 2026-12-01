@@ -1,0 +1,4 @@
+id,version,vorname,nachname,email,treuestufe,has_newsletter,geburtsdatum,homepage,username,erzeugt,aktualisiert
+1000,0,Alexander,Nagel,alexander.nagel@acme.com,3,true,1990-01-02,https://acme.com,anagel,2026-01-01 10:00:00,2026-01-01 10:00:00
+1001,0,Christine,Weiss,christine.weiss@acme.com,1,false,1985-05-20,https://acme.com,cweiss,2026-01-02 11:00:00,2026-01-02 11:00:00
+1002,0,Simon,Albers,simon.albers@acme.com,2,true,1978-11-11,https://acme.com,salbers,2026-01-03 09:30:00,2026-01-03 09:30:00
