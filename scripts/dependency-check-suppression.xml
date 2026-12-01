@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+
+<!-- https://dependency-check.github.io/DependencyCheck/general/suppression.html -->
+<!-- https://github.com/dependency-check/DependencyCheck/tree/main/core/src/main/resources/schema -->
+
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.4.xsd">
+  <!-- Beispiel fuer einen begruendeten Eintrag (Fehlalarm):
+  <suppress>
+    <notes><![CDATA[Begruendung, warum der Fund ein Fehlalarm ist]]></notes>
+    <packageUrl regex="true">^pkg:npm/paketname@.*$</packageUrl>
+    <cve>CVE-JJJJ-NNNN</cve>
+  </suppress>
+  -->
+</suppressions>

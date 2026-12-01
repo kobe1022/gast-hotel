@@ -177,3 +177,28 @@ pnpm audit --prod
 
 Beide Aufrufe melden aktuell keine bekannte Lücke. Die Lücke GHSA-g3hv-75wg-m249 in `minimatch`
 (ein Paket von `typedoc`) ist durch den Eintrag `overrides` in `pnpm-workspace.yaml` behoben.
+
+### OWASP Dependency Check
+
+Mit _OWASP Dependency Check_ werden die installierten Pakete mit den _CVE_-Nummern der
+NIST-Datenbank (NVD) abgeglichen. Das Skript `scripts\dependency-check.mts` ruft das Werkzeug
+mit den passenden Optionen auf und schreibt den Bericht nach `dependency-check-report.html`
+(wird nicht eingecheckt). Voraussetzung ist eine Java-Installation.
+
+Das Skript liest seine Einstellungen aus Umgebungsvariablen, im Repo steht kein Schlüssel:
+
+- `DEPENDENCY_CHECK_HOME`: Verzeichnis des Werkzeugs mit dem Unterordner `bin`; ohne die
+  Variable muss `dependency-check` im `PATH` stehen
+- `DEPENDENCY_CHECK_DATA`: Verzeichnis für die NVD-Daten (optional)
+- `NVD_API_KEY`: eigener API Key von https://nvd.nist.gov/developers/request-an-api-key. Ohne
+  Key dauert die Aktualisierung der NVD-Daten sehr lange.
+
+```shell
+node scripts/dependency-check.mts
+node scripts/dependency-check.mts --noupdate
+```
+
+Mit `--noupdate` werden die vorhandenen NVD-Daten ohne Aktualisierung benutzt. Der Lauf dauert
+einige Minuten. Funde, die ein Fehlalarm sind, werden mit Begründung in
+`scripts\dependency-check-suppression.xml` eingetragen; aktuell gibt es keine. Der
+`pnpm`-Analyzer des Werkzeugs ist abgeschaltet, weil `pnpm audit` separat läuft (siehe oben).
