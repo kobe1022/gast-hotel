@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgres:18-trixie
+    ports:
+      - published: 5432
+        target: 5432
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: gast
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+    volumes:
+      # ab postgres:18 liegt das Datenverzeichnis unter .../18/docker,
+      # deshalb /var/lib/postgresql und nicht mehr .../postgresql/data mounten
+      - pg_data:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, --username=postgres]
+      interval: 5s
+      timeout: 2s
+      retries: 2
+
+secrets:
+  postgres_password:
+    file: ./password.txt
+
+volumes:
+  pg_data:
