@@ -115,3 +115,20 @@ curl -k --tlsv1.3 https://localhost:3000/
 
 Als Antwort kommt `{"msg":"Hello World"}`. Ein Aufruf mit `http://` oder mit TLS 1.2 wird
 abgelehnt.
+
+## Statische Codeanalyse
+
+### Oxlint
+
+_Oxlint_ wird durch `oxlint.config.mts` konfiguriert (alle Regelkategorien sind Fehler,
+Warnungen gelten ebenfalls als Fehler, die Typprüfung ist eingeschaltet) und durch folgende
+Skripte ausgeführt:
+
+```shell
+pnpm run lint
+pnpm run lint:fix
+```
+
+`lint:fix` behebt automatisch korrigierbare Befunde. Noch leere Platzhalter-Dateien enthalten
+`export {};`, damit Oxlint sie als Modul erkennt; die jeweilige Aufgabe ersetzt diese Zeile
+durch den echten Code.
