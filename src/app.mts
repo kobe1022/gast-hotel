@@ -1,8 +1,11 @@
 import { Hono } from 'hono';
+import { healthRouter } from './admin/health-router.mts';
+import { router as gastRouter } from './gast/router/gast-router.mts';
 
 /**
  * Web-Applikation mit Hono. https://e18e.dev/docs/replacements/express#hono
  */
 export const app = new Hono();
 
-app.get('/', (c) => c.json({ msg: 'Hello World' }));
+app.route('/gast', gastRouter);
+app.route('/admin/health', healthRouter);
