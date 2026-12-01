@@ -132,3 +132,17 @@ pnpm run lint:fix
 `lint:fix` behebt automatisch korrigierbare Befunde. Noch leere Platzhalter-Dateien enthalten
 `export {};`, damit Oxlint sie als Modul erkennt; die jeweilige Aufgabe ersetzt diese Zeile
 durch den echten Code.
+
+### Oxfmt
+
+_Oxfmt_ (statt _Prettier_) ist ein Formatierer, der durch `oxfmt.config.mts` konfiguriert wird
+(einfache Anführungszeichen, abschließende Kommas; Einrückung und Zeilenlänge kommen aus
+`.editorconfig`). Markdown-Dateien werden nicht formatiert.
+
+```shell
+pnpm run fmt
+pnpm run fmt:check
+```
+
+`fmt` formatiert alle Dateien, `fmt:check` prüft nur und meldet Abweichungen. In VS Code
+formatiert die Erweiterung _Oxc_ beim Speichern (siehe `.vscode/settings.json`).
