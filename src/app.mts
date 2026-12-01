@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { compress } from 'hono/compress';
 import { healthRouter } from './admin/health-router.mts';
 import { router as gastRouter } from './gast/router/gast-router.mts';
 import { getLogger } from './logger/logger.mts';
@@ -14,6 +15,8 @@ const logger = getLogger('app');
 if (logger.isLevelEnabled('debug')) {
     app.use(responseTime, requestLogger);
 }
+
+app.use(compress());
 
 app.route('/gast', gastRouter);
 app.route('/admin/health', healthRouter);
