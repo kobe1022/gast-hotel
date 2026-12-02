@@ -33,8 +33,9 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file=.env dist/src/index.mjs",
-    "test": "vitest",
-    "test:coverage": "vitest --coverage",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "test:since": "vitest --since-last-run",
     "asciidoctor": "node scripts/asciidoctor.mts",
     "dev": "node --env-file=.env --watch dist/src/index.mjs",
