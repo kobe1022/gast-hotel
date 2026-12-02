@@ -10,6 +10,7 @@ import { and, eq, ne, sql } from 'drizzle-orm';
 import { existsById, findVersionById } from './gast-service.mts';
 import { db } from '../../config/db.mts';
 import { getLogger } from '../../logger/logger.mts';
+import { sendmail } from '../../mail/sendmail.mts';
 
 const logger = getLogger('gast-write-service');
 
@@ -48,6 +49,28 @@ const checkUniqueEmail = async (email: string, ausser?: number): Promise<undefin
     throw new EmailExistsError(email);
 };
 
+// Zeichen mit besonderer Bedeutung in HTML ersetzen, damit Eingaben nicht als HTML wirken
+const HTML_ESCAPES: Readonly<Record<string, string>> = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+};
+const escapeHtml = (text: string) =>
+    text.replaceAll(/[&<>"']/gu, (character) => HTML_ESCAPES[character] ?? character);
+
+/**
+ * Willkommensmail an den neu angelegten Gast schicken.
+ */
+const sendWillkommensmail = async (id: number, { vorname, nachname, email }: GastNeuType) => {
+    const subject = `Willkommen, Gast ${id}`;
+    const name = escapeHtml(`${vorname} ${nachname}`);
+    const body = `Hallo <strong>${name}</strong>, Ihr Gastkonto mit der ID ${id} ist angelegt.`;
+
+    await sendmail({ subject, body, to: email });
+};
+
 /**
  * Ein neuer Gast soll angelegt werden, einschließlich Adresse und Buchungen.
  * @param gastNeu Der neu abzulegende Gast
@@ -83,6 +106,8 @@ export const insert = async (gastNeu: GastNeuType): Promise<number> => {
 
         return id;
     });
+
+    await sendWillkommensmail(gastId, gastNeu);
 
     logger.debug('insert: gastId=%d', gastId);
     return gastId;

@@ -43,6 +43,19 @@ vi.mock(import('../../config/db.mts'), () => {
     };
 });
 
+// Hoisting: wird an den (Datei-) Anfang verschoben
+const { sendmailMock } = vi.hoisted(() => {
+    return { sendmailMock: vi.fn<(...args: unknown[]) => Promise<undefined>>() };
+});
+
+// vi.mock() bewirkt Hoisting
+vi.mock(
+    import('../../mail/sendmail.mts'),
+    () => ({ sendmail: sendmailMock }) as unknown as typeof import('../../mail/sendmail.mts'),
+);
+
+const ID_NEU = 1234;
+
 const gastNeu: GastNeuType = {
     vorname: 'Anna',
     nachname: 'Neumann',
@@ -123,6 +136,26 @@ describe('gast-write-service: insert', () => {
         expect(insertMock).toHaveBeenCalledTimes(ANZAHL_INSERTS_OHNE_BUCHUNGEN);
     });
 
+    test('Willkommensmail an den neuen Gast', async () => {
+        // given
+        limitMock.mockResolvedValueOnce([]);
+        returningMock.mockResolvedValueOnce([{ id: ID_NEU }]);
+
+        // when
+        await insert({ ...gastNeu, nachname: '<b>Neumann</b>' });
+
+        // then: Eingaben werden nicht als HTML interpretiert
+        const [params] = sendmailMock.mock.calls[0] as [
+            { subject: string; body: string; to: string },
+        ];
+
+        expect(sendmailMock).toHaveBeenCalledOnce();
+        expect(params.to).toBe(gastNeu.email);
+        expect(params.subject).toContain(String(ID_NEU));
+        expect(params.body).toContain('&lt;b&gt;Neumann&lt;/b&gt;');
+        expect(params.body).not.toContain('<b>');
+    });
+
     test('E-Mail-Adresse existiert bereits', async () => {
         // given
         limitMock.mockResolvedValueOnce([{ id: 1000 }]);
@@ -130,5 +163,6 @@ describe('gast-write-service: insert', () => {
         // when / then
         await expect(insert(gastNeu)).rejects.toThrow(EmailExistsError);
         expect(transactionMock).not.toHaveBeenCalled();
+        expect(sendmailMock).not.toHaveBeenCalled();
     });
 });
