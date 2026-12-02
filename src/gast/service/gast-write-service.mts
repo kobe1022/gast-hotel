@@ -7,8 +7,8 @@ import { EmailExistsError, VersionInvalidError, VersionOutdatedError } from './e
 import { type GastNeuType, type GastUpdateType } from '../validation/gast-validation.mts';
 import { adresseTable, buchungTable, gastTable } from '../../db/schema.mts';
 import { and, eq, ne, sql } from 'drizzle-orm';
+import { existsById, findVersionById } from './gast-service.mts';
 import { db } from '../../config/db.mts';
-import { findVersionById } from './gast-service.mts';
 import { getLogger } from '../../logger/logger.mts';
 
 const logger = getLogger('gast-write-service');
@@ -155,4 +155,32 @@ export const update = async (
 
     logger.debug('update: neue Version=%d', updated.version);
     return updated.version;
+};
+
+/**
+ * Ein Gast wird asynchron anhand seiner ID geloescht. Die Adresse und die
+ * Buchungen des Gastes werden durch ON DELETE CASCADE in der DB mitgeloescht.
+ *
+ * @param id ID des zu loeschenden Gastes
+ * @returns true, falls der Gast vorhanden war und geloescht wurde. Sonst false.
+ */
+export const deleteFn = async (id: number): Promise<boolean> => {
+    logger.debug('delete: id=%d', id);
+
+    const exists = await existsById(id);
+    if (!exists) {
+        return false;
+    }
+
+    let deleted = false;
+    await db.transaction(async (tx) => {
+        const [idDelete] = await tx
+            .delete(gastTable)
+            .where(eq(gastTable.id, id))
+            .returning({ id: gastTable.id });
+        deleted = idDelete !== undefined;
+    });
+
+    logger.debug('delete: %s', deleted);
+    return deleted;
 };

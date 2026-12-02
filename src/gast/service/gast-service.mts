@@ -75,6 +75,25 @@ export const findVersionById = async (id: number): Promise<number> => {
     return version;
 };
 
+/**
+ * Gibt es einen Gast zur gegebenen ID?
+ * @param id ID des gesuchten Gastes
+ * @returns true in einem Promise, falls der Gast existiert, sonst false.
+ */
+export const existsById = async (id: number): Promise<boolean> => {
+    logger.debug('existsById: id=%d', id);
+
+    const [row]: { id: number }[] = await db
+        .select({ id: gastTable.id })
+        .from(gastTable)
+        .where(eq(gastTable.id, id))
+        .limit(1);
+
+    const exists = row !== undefined;
+    logger.debug('existsById: %s', exists);
+    return exists;
+};
+
 export const createSlice = (gaeste: GastDTO[], totalElements: number): Readonly<Slice<GastDTO>> => {
     const gastSlice: Slice<GastDTO> = { content: gaeste, totalElements };
     logger.debug('createSlice: gastSlice=%o', gastSlice);

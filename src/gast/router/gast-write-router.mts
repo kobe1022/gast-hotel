@@ -5,7 +5,7 @@ import {
     type GastUpdateType,
 } from '../validation/gast-validation.mts';
 import { createProblemDetails, preconditionRequired } from '../../problem-details.mts';
-import { insert, update } from '../service/gast-write-service.mts';
+import { deleteFn, insert, update } from '../service/gast-write-service.mts';
 import { BadRequestError } from './errors.mts';
 import { Hono } from 'hono';
 import { createBaseUrl } from './create-base-url.mts';
@@ -71,4 +71,20 @@ router.put('/:id', async (c) => {
     const neueVersion = await update(id, gastUpdate, version);
     logger.debug('put: neueVersion=%d', neueVersion);
     return c.body(null, 204, { ETag: `"${neueVersion}"` });
+});
+
+// =============================================================================
+// L o e s c h e n
+// =============================================================================
+router.delete('/:id', async (c) => {
+    const id = Number.parseInt(c.req.param('id'), 10);
+    logger.debug('delete: id=%d', id);
+    const { body } = c;
+    // DELETE ist idempotent: auch bei einer ungueltigen oder nicht vorhandenen ID kommt 204
+    if (Number.isNaN(id)) {
+        return body(null, 204);
+    }
+
+    await deleteFn(id);
+    return body(null, 204);
 });
