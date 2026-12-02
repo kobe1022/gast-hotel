@@ -13,7 +13,7 @@ export default defineConfig({
                 test: {
                     name: 'unit',
                     environment: 'node',
-                    include: ['src/*/service/*.test.mts'],
+                    include: ['src/**/*.test.mts'],
                 },
             },
             {
