@@ -4,12 +4,16 @@
  */
 
 import { GastDTO, type GastSelect } from './gast-dto.mts';
+import { type Suchparameter, suchparameterNamen } from './suchparameter.mts';
 import { adresseTable, buchungTable, gastTable } from '../../db/schema.mts';
+import { count, eq } from 'drizzle-orm';
 import { type AdresseSelect } from './adresse-dto.mts';
 import { NotFoundError } from './errors.mts';
+import { type Pageable } from './pageable.mts';
+import { type Slice } from './slice.mts';
+import { buildWhere } from './build-where.mts';
 import { db } from '../../config/db.mts';
-import { eq } from 'drizzle-orm';
-import { getLogger } from '../../logger/logger.mts';
+import { getLogger } from '../../logger/logger.mts'; // oxlint-disable-line import/max-dependencies
 
 type GastMitAdresseSelect = { gast: GastSelect; adresse: AdresseSelect | null };
 
@@ -44,4 +48,94 @@ export const findById = async (id: number): Promise<Readonly<GastDTO>> => {
     const gastDTO = new GastDTO(row.gast, row.adresse, buchungen);
     logger.debug('findById: gastDTO=%o', gastDTO);
     return gastDTO;
+};
+
+export const createSlice = (gaeste: GastDTO[], totalElements: number): Readonly<Slice<GastDTO>> => {
+    const gastSlice: Slice<GastDTO> = { content: gaeste, totalElements };
+    logger.debug('createSlice: gastSlice=%o', gastSlice);
+    return gastSlice;
+};
+
+/**
+ * Alle Gäste einer Seite asynchron suchen.
+ * @param pageable Maximale Anzahl an Datensätzen und Seitennummer.
+ * @returns Die Gäste der Seite in einem Promise.
+ * @throws NotFoundError falls die Seite leer ist
+ */
+export const findAll = async (pageable: Pageable): Promise<Readonly<Slice<GastDTO>>> => {
+    const { number, size } = pageable;
+    const rows: GastMitAdresseSelect[] = await db
+        .select()
+        .from(gastTable)
+        .leftJoin(adresseTable, eq(gastTable.id, adresseTable.gastId))
+        .orderBy(gastTable.id)
+        .offset(number * size)
+        .limit(size);
+    if (rows.length === 0) {
+        logger.debug('findAll: Keine Gaeste gefunden');
+        throw new NotFoundError(`Ungueltige Seite "${number}"`);
+    }
+
+    const [total] = await db.select({ count: count() }).from(gastTable);
+    const gaeste = rows.map((row) => new GastDTO(row.gast, row.adresse));
+    return createSlice(gaeste, total?.count ?? 0);
+};
+
+export const checkKeys = (keys: string[]) => {
+    logger.debug('checkKeys: keys=%o', keys);
+    // Ist jeder Suchparameter auch eine Property von Gast oder Adresse?
+    return keys.every((key) => suchparameterNamen.includes(key));
+};
+
+/**
+ * Gäste asynchron suchen.
+ * @param suchparameter JSON-Objekt mit Suchparameter.
+ * @param pageable Maximale Anzahl an Datensätzen und Seitennummer.
+ * @returns Die gefundenen Gäste in einem Promise.
+ * @throws NotFoundError falls keine Gäste gefunden wurden oder die Suchparameter ungueltig sind
+ */
+export const find = async (
+    suchparameter: Record<string, string | undefined>,
+    pageable: Pageable,
+): Promise<Readonly<Slice<Readonly<GastDTO>>>> => {
+    logger.debug('find: suchparameter=%s, pageable=%o', JSON.stringify(suchparameter), pageable);
+
+    // Keine Suchparameter?
+    const keys = Object.keys(suchparameter);
+    if (keys.length === 0) {
+        return await findAll(pageable);
+    }
+
+    // Falsche Namen fuer Suchparameter?
+    if (!checkKeys(keys)) {
+        logger.debug('Ungueltige Suchparameter');
+        throw new NotFoundError('Ungueltige Suchparameter');
+    }
+
+    const where = buildWhere(suchparameter as Suchparameter);
+    const { number, size } = pageable;
+
+    // Das Resultat ist eine leere Liste, falls nichts gefunden
+    const rows: GastMitAdresseSelect[] = await db
+        .select()
+        .from(gastTable)
+        .leftJoin(adresseTable, eq(gastTable.id, adresseTable.gastId))
+        .where(where)
+        .orderBy(gastTable.id)
+        .offset(number * size)
+        .limit(size);
+    if (rows.length === 0) {
+        logger.debug('find: Keine Gaeste gefunden');
+        throw new NotFoundError(
+            `Keine Gaeste gefunden: ${JSON.stringify(suchparameter)}, Seite ${number + 1}`,
+        );
+    }
+
+    const gaeste = rows.map((row) => new GastDTO(row.gast, row.adresse));
+    const [total] = await db
+        .select({ count: count() })
+        .from(gastTable)
+        .leftJoin(adresseTable, eq(gastTable.id, adresseTable.gastId))
+        .where(where);
+    return createSlice(gaeste, total?.count ?? 0);
 };

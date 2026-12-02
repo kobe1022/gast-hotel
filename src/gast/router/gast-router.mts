@@ -1,6 +1,8 @@
+import { find, findById } from '../service/gast-service.mts';
 import { Hono } from 'hono';
 import { NotFoundError } from '../service/errors.mts';
-import { findById } from '../service/gast-service.mts';
+import { createPage } from './page.mts';
+import { createPageable } from '../service/pageable.mts';
 import { getLogger } from '../../logger/logger.mts';
 
 /**
@@ -35,6 +37,29 @@ router.get('/:id', async (c) => {
 
         c.header('ETag', `"${version}"`);
         return c.json(gast);
+    } catch (err) {
+        if (err instanceof NotFoundError) {
+            return c.notFound();
+        }
+        throw err;
+    }
+});
+
+// =============================================================================
+// S u c h e   m i t   Q u e r y - P a r a m e t e r
+// =============================================================================
+router.get('/', async (c) => {
+    const queryParams = c.req.query();
+    logger.debug('get: queryParams=%o', queryParams);
+
+    const { page, size } = queryParams;
+    delete queryParams['page'];
+    delete queryParams['size'];
+
+    const pageable = createPageable({ number: page, size });
+    try {
+        const gaesteSlice = await find(queryParams, pageable);
+        return c.json(createPage(gaesteSlice, pageable));
     } catch (err) {
         if (err instanceof NotFoundError) {
             return c.notFound();
