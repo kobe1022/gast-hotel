@@ -1,4 +1,7 @@
+import { GastDTO, type GastSelect } from './gast-dto.mts';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { type AdresseSelect } from './adresse-dto.mts';
+import { type BuchungSelect } from './buchung-dto.mts';
 import { NotFoundError } from './errors.mts';
 import { findById } from './gast-service.mts';
 
@@ -22,37 +25,90 @@ vi.mock(import('../../config/db.mts'), () => {
     };
 });
 
+const id = 1000;
+const gastSelectMock: Readonly<GastSelect> = {
+    id,
+    version: 0,
+    vorname: 'Alexander',
+    nachname: 'Nagel',
+    email: 'alexander.nagel@acme.com',
+    treuestufe: 3,
+    hasNewsletter: true,
+    geburtsdatum: '1990-01-02',
+    homepage: 'https://acme.com',
+    username: 'anagel',
+    erzeugt: new Date('2026-01-01T10:00:00'),
+    aktualisiert: new Date('2026-01-01T10:00:00'),
+};
+const adresseSelectMock: Readonly<AdresseSelect> = {
+    id: 1000,
+    plz: '76133',
+    ort: 'Karlsruhe',
+    gastId: id,
+};
+const buchungSelectMock: Readonly<BuchungSelect> = {
+    id: 1000,
+    betrag: '199.90',
+    waehrung: 'EUR',
+    zimmerkategorie: 'DOPPELZIMMER',
+    verpflegung: 'FRUEHSTUECK',
+    zahlungsart: 'KREDITKARTE',
+    anreise: '2026-03-01',
+    abreise: '2026-03-04',
+    anzahlGaeste: 2,
+    gastId: id,
+};
+
 describe('gast-service: findById', () => {
     beforeEach(() => {
         vi.resetAllMocks();
 
-        // Mocking der Drizzle-Abfrage mit dem Ergebnis des Left Joins
+        // Mocking der Drizzle-Abfragen: 1. Gast mit Adresse (Left Join), 2. Buchungen
         selectMock.mockReturnValue({ from: fromMock });
-        fromMock.mockReturnValue({ leftJoin: leftJoinMock });
+        fromMock.mockReturnValueOnce({ leftJoin: leftJoinMock }).mockReturnValueOnce({
+            where: whereMock,
+        });
         leftJoinMock.mockReturnValue({ where: whereMock });
-        whereMock.mockReturnValue({ limit: limitMock });
     });
 
     test('id vorhanden', async () => {
         // given
-        const id = 1000;
-        const gast = { id, nachname: 'Nagel' };
-        const adresse = { plz: '76133', ort: 'Karlsruhe' };
-        limitMock.mockResolvedValueOnce([{ gast, adresse }]);
+        whereMock
+            .mockReturnValueOnce({ limit: limitMock })
+            .mockResolvedValueOnce([buchungSelectMock]);
+        limitMock.mockResolvedValueOnce([{ gast: gastSelectMock, adresse: adresseSelectMock }]);
 
         // when
-        const result = await findById(id);
+        const gast = await findById(id);
 
         // then
-        expect(result).toStrictEqual({ ...gast, adresse });
+        expect(gast).toStrictEqual(
+            new GastDTO(gastSelectMock, adresseSelectMock, [buchungSelectMock]),
+        );
+        expect(gast.adresse?.ort).toBe('Karlsruhe');
+        expect(gast.buchungen).toHaveLength(1);
+    });
+
+    test('id vorhanden, aber ohne Adresse und Buchungen', async () => {
+        // given
+        whereMock.mockReturnValueOnce({ limit: limitMock }).mockResolvedValueOnce([]);
+        limitMock.mockResolvedValueOnce([{ gast: gastSelectMock, adresse: null }]);
+
+        // when
+        const gast = await findById(id);
+
+        // then
+        expect(gast.adresse).toBeUndefined();
+        expect(gast.buchungen).toStrictEqual([]);
     });
 
     test('id nicht vorhanden', async () => {
         // given
-        const id = 999_999;
+        const idNichtVorhanden = 999_999;
+        whereMock.mockReturnValueOnce({ limit: limitMock });
         limitMock.mockResolvedValueOnce([]);
 
         // when / then
-        await expect(findById(id)).rejects.toThrow(NotFoundError);
+        await expect(findById(idNichtVorhanden)).rejects.toThrow(NotFoundError);
     });
 });
