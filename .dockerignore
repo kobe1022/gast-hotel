@@ -1,0 +1,26 @@
+# compiled output (wird im Image neu uebersetzt)
+dist
+
+# Abhaengige Dateien (wird im Image neu installiert)
+node_modules
+
+# Sensible Daten (Passwort, Token, private Schluessel)
+.env
+.env.*
+!.env.example
+src/config/tls/key.pem
+src/config/tls/certificate.crt
+extras
+
+# Nicht fuer das Image benoetigt
+.git
+.github
+.vscode
+test
+coverage
+log
+logs
+*.log
+*.md
+dependency-check-report.html
+.scannerwork
