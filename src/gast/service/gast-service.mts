@@ -50,6 +50,31 @@ export const findById = async (id: number): Promise<Readonly<GastDTO>> => {
     return gastDTO;
 };
 
+/**
+ * Die Version zu gegebener ID ermitteln.
+ * @param id ID des gesuchten Gastes
+ * @returns Die Version in einem Promise.
+ * @throws NotFoundError falls kein Gast mit der ID existiert
+ */
+export const findVersionById = async (id: number): Promise<number> => {
+    logger.debug('findVersionById: id=%d', id);
+
+    const [row]: { version: number }[] = await db
+        .select({ version: gastTable.version })
+        .from(gastTable)
+        .where(eq(gastTable.id, id))
+        .limit(1);
+
+    if (row === undefined) {
+        logger.debug('Es gibt keinen Gast mit der ID %d', id);
+        throw new NotFoundError(`Kein Gast mit ID ${id}`);
+    }
+
+    const { version } = row;
+    logger.debug('findVersionById: version=%d', version);
+    return version;
+};
+
 export const createSlice = (gaeste: GastDTO[], totalElements: number): Readonly<Slice<GastDTO>> => {
     const gastSlice: Slice<GastDTO> = { content: gaeste, totalElements };
     logger.debug('createSlice: gastSlice=%o', gastSlice);
