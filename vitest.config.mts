@@ -21,7 +21,7 @@ export default defineConfig({
                     name: 'integration',
                     environment: 'node',
                     include: ['test/integration/**/*.test.mts'],
-                    // globalSetup folgt mit #35, sobald setup.global.mts echten Code enthaelt
+                    globalSetup: ['test/integration/setup.global.mts'],
                 },
             },
         ],
