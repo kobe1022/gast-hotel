@@ -1,12 +1,32 @@
-# Platzhalter: wird mit dem Meilenstein "Tests und CI" ausgebaut
-# (pnpm install --frozen-lockfile, Lint, Format, tsc, Tests).
 name: CI
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
 
 jobs:
-  platzhalter:
+  build-and-test:
     runs-on: ubuntu-latest
+
     steps:
-      - run: echo "CI folgt"
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: package.json
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run fmt:check
+      - run: pnpm run tsc
+      - run: pnpm test --project unit
+
+      # Integrationstests brauchen einen laufenden Server (TLS-Zertifikat, .env)
+      # und eine Postgres-DB mit den Seed-Daten aus extras/compose/postgres. Das
+      # folgt in einem eigenen Schritt, sobald Server und DB im CI-Job
+      # provisioniert werden koennen.
+      # - run: pnpm test --project integration
