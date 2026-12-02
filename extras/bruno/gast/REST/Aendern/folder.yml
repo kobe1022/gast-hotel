@@ -1,0 +1,11 @@
+info:
+  name: Aendern
+  type: folder
+  seq: 4
+
+request:
+  auth: inherit
+
+docs:
+  content: Gast mit PUT ändern. Die Versionsnummer steht im Header If-Match, z.B. `"0"`. Nach einer Änderung ist sie um 1 höher.
+  type: text/markdown

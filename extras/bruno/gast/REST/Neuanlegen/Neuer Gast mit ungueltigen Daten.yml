@@ -1,0 +1,61 @@
+info:
+  name: Neuer Gast mit ungueltigen Daten
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{restUrl}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "vorname": "",
+        "nachname": "Neumann",
+        "email": "keine-email",
+        "treuestufe": 9,
+        "hasNewsletter": true,
+        "homepage": "anyHomepage",
+        "username": "an",
+        "adresse": {
+          "plz": "1",
+          "ort": ""
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('Fehlerliste enthält die ungültigen Felder', () => {
+          const { detail } = res.getBody();
+          const props = detail.map(det => det.path.join('.'));
+          expect(props).to.include.members(['vorname', 'email', 'treuestufe', 'homepage', 'username', 'adresse.plz', 'adresse.ort']);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 422
+    - expression: res.headers['content-type']
+      operator: eq
+      value: application/problem+json
+    - expression: res.body.statusCode
+      operator: eq
+      value: 422
+    - expression: res.body.title
+      operator: eq
+      value: Unprocessable Content
+    - expression: res.body.detail
+      operator: isArray
+    - expression: res.body.detail
+      operator: isNotEmpty
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,11 @@
+info:
+  name: Suche mit ID
+  type: folder
+  seq: 1
+
+request:
+  auth: inherit
+
+docs:
+  content: Suche nach einem Gast mit seiner ID, einschließlich Adresse und Buchungen.
+  type: text/markdown

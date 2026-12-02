@@ -1,0 +1,34 @@
+info:
+  name: E-Mail
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{restUrl}}?email=alexander.nagel@acme.com"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 200
+    - expression: res.headers['content-type']
+      operator: matches
+      value: ^application\/json(; charset=utf-8)?$
+    - expression: res.body.content
+      operator: isArray
+    - expression: res.body.content
+      operator: isNotEmpty
+    - expression: res.body.content[0].id
+      operator: eq
+      value: 1000
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

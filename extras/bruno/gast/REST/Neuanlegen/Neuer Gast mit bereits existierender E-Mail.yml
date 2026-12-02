@@ -1,0 +1,62 @@
+info:
+  name: Neuer Gast mit bereits existierender E-Mail
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{restUrl}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "vorname": "Anna",
+        "nachname": "Neumann",
+        "email": "alexander.nagel@acme.com",
+        "treuestufe": 2,
+        "hasNewsletter": true,
+        "geburtsdatum": "1992-03-15",
+        "homepage": "https://acme.com",
+        "username": "{{$randomUserName}}",
+        "adresse": {
+          "plz": "76133",
+          "ort": "Karlsruhe"
+        },
+        "buchungen": [
+          {
+            "betrag": 199.9,
+            "waehrung": "EUR",
+            "zimmerkategorie": "DOPPELZIMMER",
+            "verpflegung": "FRUEHSTUECK",
+            "zahlungsart": "KREDITKARTE",
+            "anreise": "2026-03-01",
+            "abreise": "2026-03-04",
+            "anzahlGaeste": 2
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 422
+    - expression: res.headers['content-type']
+      operator: eq
+      value: application/problem+json
+    - expression: res.body.statusCode
+      operator: eq
+      value: 422
+    - expression: res.body.detail
+      operator: contains
+      value: alexander.nagel@acme.com
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

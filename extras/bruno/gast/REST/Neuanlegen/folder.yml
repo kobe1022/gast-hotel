@@ -1,0 +1,11 @@
+info:
+  name: Neuanlegen
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit
+
+docs:
+  content: Neuen Gast mit Adresse und Buchungen anlegen.
+  type: text/markdown

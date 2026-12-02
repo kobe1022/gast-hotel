@@ -1,0 +1,11 @@
+info:
+  name: Suche mit Queryparameter
+  type: folder
+  seq: 2
+
+request:
+  auth: inherit
+
+docs:
+  content: Suche nach Gästen mit Query-Parametern und Paging (page ab 1, size).
+  type: text/markdown

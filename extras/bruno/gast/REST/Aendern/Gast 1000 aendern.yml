@@ -1,0 +1,46 @@
+info:
+  name: Gast 1000 aendern
+  type: http
+  seq: 1
+
+http:
+  method: PUT
+  url: "{{restUrl}}/:id"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: If-Match
+      value: '"0"'
+  params:
+    - name: id
+      value: "1000"
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "vorname": "Alexander",
+        "nachname": "Nagel",
+        "email": "alexander.nagel@acme.com",
+        "treuestufe": 4,
+        "hasNewsletter": false,
+        "geburtsdatum": "1990-01-02",
+        "homepage": "https://acme.com",
+        "username": "anagel"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 204
+    - expression: res.headers.etag
+      operator: matches
+      value: ^(W\/)?"1"$
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
