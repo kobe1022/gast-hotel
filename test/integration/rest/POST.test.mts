@@ -24,7 +24,9 @@ describe('POST /gast', () => {
 
         // then
         expect(status).toBe(201);
+
         const location = headers['location'] as string;
+
         expect(location).toMatch(/\/gast\/\d+$/u);
 
         // cleanup: sonst sammeln sich bei wiederholten Laeufen Test-Gaeste an
