@@ -5,9 +5,10 @@ import { corsOptions } from './config/cors-options.mts';
 import { router as gastRouter } from './gast/router/gast-router.mts';
 import { getLogger } from './logger/logger.mts';
 import { healthRouter } from './admin/health-router.mts';
+import { paths } from './config/paths.mts';
 import { requestLogger } from './logger/request-logger.mts';
 import { responseTime } from './logger/response-time.mts';
-import { secureHeaders } from 'hono/secure-headers';
+import { secureHeaders } from 'hono/secure-headers'; // oxlint-disable-line import/max-dependencies
 
 /**
  * Web-Applikation mit Hono. https://e18e.dev/docs/replacements/express#hono
@@ -21,5 +22,5 @@ if (logger.isLevelEnabled('debug')) {
 
 app.use(secureHeaders(), cors(corsOptions), compress());
 
-app.route('/gast', gastRouter);
-app.route('/admin/health', healthRouter);
+app.route(paths.gast, gastRouter);
+app.route(paths.health, healthRouter);

@@ -3,6 +3,12 @@ import { NotFoundError } from './errors.mts';
 import { db } from '../../config/db.mts';
 import { eq } from 'drizzle-orm';
 
+/**
+ * Fachlogik zum Lesen von Gästen, kennt weder HTTP noch Hono.
+ * @param id ID des gesuchten Gastes
+ * @returns Der Gast einschließlich Adresse
+ * @throws NotFoundError falls es keinen Gast mit der ID gibt
+ */
 // nur 1:1 (Adresse), bei 1:n (Buchung) wuerde limit(1) weitere Zeilen abschneiden
 export const findById = async (id: number) => {
     const [row] = await db

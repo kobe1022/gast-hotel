@@ -110,11 +110,41 @@ Der Aufruf prüft HTTPS und TLS 1.3. Wegen des selbst-signierten Zertifikats bra
 Option `-k`:
 
 ```shell
-curl -k --tlsv1.3 https://localhost:3000/
+curl -k --tlsv1.3 https://localhost:3000/admin/health/liveness
 ```
 
-Als Antwort kommt `{"msg":"Hello World"}`. Ein Aufruf mit `http://` oder mit TLS 1.2 wird
+Als Antwort kommt `{"status":"up"}`. Ein Aufruf mit `http://` oder mit TLS 1.2 wird
 abgelehnt.
+
+## Verzeichnisstruktur und Schichten
+
+Die Fachlichkeit steht im Ordner `src/gast`, aufgeteilt in Schichten. Jede Schicht kennt nur
+die darunter liegende:
+
+| Ordner                | Aufgabe                                                                      |
+| --------------------- | ---------------------------------------------------------------------------- |
+| `src/gast/router`     | HTTP: Requests entgegennehmen, Statuscodes und Header, Aufruf des Service    |
+| `src/gast/validation` | Zod-Schemas für die Validierung der Eingabedaten                             |
+| `src/gast/service`    | Fachlogik und DB-Zugriff mit Drizzle, DTOs, Fehlerklassen; ohne HTTP-Bezug   |
+| `src/gast/graphql`    | GraphQL-Schnittstelle, ruft ebenfalls den Service auf                        |
+| `src/db`              | Drizzle-Schema und Relations                                                 |
+| `src/config`          | Konfiguration, DB-Verbindung, Pfade, TLS und SQL zum Neuladen der Testdaten  |
+| `src/logger`          | Logger und Middleware für Antwortzeit und Request-Logging                    |
+| `src/admin`           | Health-Endpunkte                                                             |
+| `src/security`        | Anmeldung und Autorisierung (Keycloak)                                       |
+| `src/mail`            | E-Mail-Versand                                                               |
+| `src/monitoring`      | Metriken                                                                     |
+
+`src/app.mts` verdrahtet Middleware und Router, `src/index.mts` startet den Server. Die
+Basispfade der Routen stehen in `src/config/paths.mts`.
+
+Es gibt keinen DI-Framework-Container. Singletons sind Module: ein ES-Modul wird nur einmal
+ausgewertet, deshalb ist z.B. `db` aus `src/config/db.mts` oder der Logger aus
+`src/logger/logger.mts` überall dieselbe Instanz, die per `import` hereinkommt. Die
+Service-Funktionen sind einfache Funktionen; im Unit-Test wird `db` mit `vi.mock` ersetzt.
+
+Der Hello-World-Server `src/index-hello.mts` bleibt als einfaches Beispiel erhalten, die
+Anwendung selbst liefert z.B. `GET /gast/:id`.
 
 ## Statische Codeanalyse
 

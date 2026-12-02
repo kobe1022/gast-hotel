@@ -29,7 +29,7 @@ const { fetch } = app;
 // d.h. eine Funktion, die einen Request empfaengt und einen Response produziert:
 // async function handler(req: Request): Promise<Response> { ... }
 // https://hono.dev/docs/getting-started/nodejs#http2
-// curl -v -k --http2 --tlsv1.3 -H 'Accept: application/json' https://localhost:3000/
+// curl -v -k --http2 --tlsv1.3 -H 'Accept: application/json' https://localhost:3000/admin/health/liveness
 
 // public/private keys und Zertifikat fuer TLS
 const key = await readFile(keyFile, { encoding: 'utf8' });
