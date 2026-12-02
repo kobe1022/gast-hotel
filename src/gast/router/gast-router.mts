@@ -30,7 +30,10 @@ router.get('/:id', async (c) => {
     // ETags
     // https://hono.dev/docs/api/request#header
     const { version } = gast;
-    if (req.header('If-None-Match') === `"${version}"`) {
+    // Durch die Kompression macht Hono aus dem ETag einen schwachen ETag (W/"0"),
+    // den ein Client bei If-None-Match unveraendert zuruecksendet.
+    const ifNoneMatch = req.header('If-None-Match')?.replace(/^W\//u, '');
+    if (ifNoneMatch === `"${version}"`) {
         logger.debug('get: Not Modified');
         return c.body(null, 304);
     }
