@@ -3,18 +3,15 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { app } from '../../app.mts';
 
 // Hoisting: wird an den (Datei-) Anfang verschoben
-const { findByIdMock } = vi.hoisted(() => {
-    return { findByIdMock: vi.fn<(...args: unknown[]) => Promise<unknown>>() };
+const { findByIdMock, mockedService } = vi.hoisted(() => {
+    const findById = vi.fn<(...args: unknown[]) => Promise<unknown>>();
+    return { findByIdMock: findById, mockedService: { findById, find: vi.fn() } };
 });
 
 // vi.mock() bewirkt Hoisting
 vi.mock(
     import('../service/gast-service.mts'),
-    () =>
-        ({
-            findById: findByIdMock,
-            find: vi.fn(),
-        }) as unknown as typeof import('../service/gast-service.mts'),
+    () => mockedService as unknown as typeof import('../service/gast-service.mts'),
 );
 
 const ID = 1000;

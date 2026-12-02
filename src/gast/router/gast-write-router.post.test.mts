@@ -3,14 +3,15 @@ import { EmailExistsError } from '../service/errors.mts';
 import { app } from '../../app.mts';
 
 // Hoisting: wird an den (Datei-) Anfang verschoben
-const { insertMock } = vi.hoisted(() => {
-    return { insertMock: vi.fn<(...args: unknown[]) => Promise<number>>() };
+const { insertMock, mockedWriteService } = vi.hoisted(() => {
+    const insert = vi.fn<(...args: unknown[]) => Promise<number>>();
+    return { insertMock: insert, mockedWriteService: { insert } };
 });
 
 // vi.mock() bewirkt Hoisting
 vi.mock(
     import('../service/gast-write-service.mts'),
-    () => ({ insert: insertMock }) as unknown as typeof import('../service/gast-write-service.mts'),
+    () => mockedWriteService as unknown as typeof import('../service/gast-write-service.mts'),
 );
 
 const ID = 1234;

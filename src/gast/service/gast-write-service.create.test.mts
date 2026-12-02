@@ -44,14 +44,15 @@ vi.mock(import('../../config/db.mts'), () => {
 });
 
 // Hoisting: wird an den (Datei-) Anfang verschoben
-const { sendmailMock } = vi.hoisted(() => {
-    return { sendmailMock: vi.fn<(...args: unknown[]) => Promise<undefined>>() };
+const { sendmailMock, mockedSendmail } = vi.hoisted(() => {
+    const sendmail = vi.fn<(...args: unknown[]) => Promise<undefined>>();
+    return { sendmailMock: sendmail, mockedSendmail: { sendmail } };
 });
 
 // vi.mock() bewirkt Hoisting
 vi.mock(
     import('../../mail/sendmail.mts'),
-    () => ({ sendmail: sendmailMock }) as unknown as typeof import('../../mail/sendmail.mts'),
+    () => mockedSendmail as unknown as typeof import('../../mail/sendmail.mts'),
 );
 
 const ID_NEU = 1234;

@@ -2,19 +2,18 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { app } from '../../app.mts';
 
 // Hoisting: wird an den (Datei-) Anfang verschoben
-const { deleteFnMock } = vi.hoisted(() => {
-    return { deleteFnMock: vi.fn<(...args: unknown[]) => Promise<boolean>>() };
+const { deleteFnMock, mockedWriteService } = vi.hoisted(() => {
+    const deleteFn = vi.fn<(...args: unknown[]) => Promise<boolean>>();
+    return {
+        deleteFnMock: deleteFn,
+        mockedWriteService: { insert: vi.fn(), update: vi.fn(), deleteFn },
+    };
 });
 
 // vi.mock() bewirkt Hoisting
 vi.mock(
     import('../service/gast-write-service.mts'),
-    () =>
-        ({
-            insert: vi.fn(),
-            update: vi.fn(),
-            deleteFn: deleteFnMock,
-        }) as unknown as typeof import('../service/gast-write-service.mts'),
+    () => mockedWriteService as unknown as typeof import('../service/gast-write-service.mts'),
 );
 
 const ID = 1000;
