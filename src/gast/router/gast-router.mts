@@ -1,13 +1,14 @@
 import { find, findById } from '../service/gast-service.mts';
 import { Hono } from 'hono';
-import { NotFoundError } from '../service/errors.mts';
 import { createPage } from './page.mts';
 import { createPageable } from '../service/pageable.mts';
 import { getLogger } from '../../logger/logger.mts';
 
 /**
  * Router für die Verwaltung von Gästen: nimmt HTTP-Requests entgegen, ruft den
- * Service auf und bildet das Ergebnis auf Statuscodes und JSON ab.
+ * Service auf und bildet das Ergebnis auf Statuscodes und JSON ab. Fehler aus
+ * dem Service (z.B. NotFoundError) werden vom Error Handler in `app.mts` zu
+ * Problem Details umgesetzt.
  */
 export const router = new Hono();
 
@@ -24,25 +25,18 @@ router.get('/:id', async (c) => {
         return c.notFound();
     }
 
-    try {
-        const gast = await findById(id);
+    const gast = await findById(id);
 
-        // ETags
-        // https://hono.dev/docs/api/request#header
-        const { version } = gast;
-        if (req.header('If-None-Match') === `"${version}"`) {
-            logger.debug('get: Not Modified');
-            return c.body(null, 304);
-        }
-
-        c.header('ETag', `"${version}"`);
-        return c.json(gast);
-    } catch (err) {
-        if (err instanceof NotFoundError) {
-            return c.notFound();
-        }
-        throw err;
+    // ETags
+    // https://hono.dev/docs/api/request#header
+    const { version } = gast;
+    if (req.header('If-None-Match') === `"${version}"`) {
+        logger.debug('get: Not Modified');
+        return c.body(null, 304);
     }
+
+    c.header('ETag', `"${version}"`);
+    return c.json(gast);
 });
 
 // =============================================================================
@@ -57,13 +51,6 @@ router.get('/', async (c) => {
     delete queryParams['size'];
 
     const pageable = createPageable({ number: page, size });
-    try {
-        const gaesteSlice = await find(queryParams, pageable);
-        return c.json(createPage(gaesteSlice, pageable));
-    } catch (err) {
-        if (err instanceof NotFoundError) {
-            return c.notFound();
-        }
-        throw err;
-    }
+    const gaesteSlice = await find(queryParams, pageable);
+    return c.json(createPage(gaesteSlice, pageable));
 });

@@ -1,14 +1,30 @@
+import {
+    EmailExistsError,
+    NotFoundError,
+    VersionInvalidError,
+    VersionOutdatedError,
+} from './gast/service/errors.mts';
+import {
+    badRequest,
+    createProblemDetails,
+    internalServerError,
+    notFound,
+    preconditionFailed,
+    unprocessableContent,
+} from './problem-details.mts';
+import { BadRequestError } from './gast/router/errors.mts';
 import { Hono } from 'hono';
+import { type ZodError } from 'zod';
 import { compress } from 'hono/compress';
 import { cors } from 'hono/cors';
 import { corsOptions } from './config/cors-options.mts';
 import { router as gastRouter } from './gast/router/gast-router.mts';
 import { getLogger } from './logger/logger.mts';
-import { healthRouter } from './admin/health-router.mts';
+import { healthRouter } from './admin/health-router.mts'; // oxlint-disable-line import/max-dependencies
 import { paths } from './config/paths.mts';
 import { requestLogger } from './logger/request-logger.mts';
 import { responseTime } from './logger/response-time.mts';
-import { secureHeaders } from 'hono/secure-headers'; // oxlint-disable-line import/max-dependencies
+import { secureHeaders } from 'hono/secure-headers';
 
 /**
  * Web-Applikation mit Hono. https://e18e.dev/docs/replacements/express#hono
@@ -16,11 +32,55 @@ import { secureHeaders } from 'hono/secure-headers'; // oxlint-disable-line impo
 export const app = new Hono();
 
 const logger = getLogger('app');
+
+// -----------------------------------------------------------------------------
+// M i d d l e w a r e
+// -----------------------------------------------------------------------------
 if (logger.isLevelEnabled('debug')) {
     app.use(responseTime, requestLogger);
 }
 
 app.use(secureHeaders(), cors(corsOptions), compress());
 
+// -----------------------------------------------------------------------------
+// R o u t e n
+// -----------------------------------------------------------------------------
 app.route(paths.gast, gastRouter);
 app.route(paths.health, healthRouter);
+
+// -----------------------------------------------------------------------------
+// E r r o r   H a n d l e r
+// -----------------------------------------------------------------------------
+// Alle Fehler werden als "Problem Details" (RFC 9457) mit dem Content-Type
+// "application/problem+json" zurueckgeliefert.
+// https://hono.dev/docs/api/hono#not-found
+app.notFound((c) =>
+    createProblemDetails(c, notFound, `Die Ressource ${c.req.path} existiert nicht`),
+);
+
+// https://hono.dev/docs/api/exception#handling-httpexceptions
+// oxlint-disable-next-line promise/prefer-await-to-callbacks
+app.onError((error, c) => {
+    if (error instanceof NotFoundError) {
+        return createProblemDetails(c, notFound, error.message);
+    }
+
+    if (error instanceof BadRequestError) {
+        return createProblemDetails(c, badRequest, error.message);
+    }
+
+    if (error.name === 'ZodError') {
+        return createProblemDetails(c, unprocessableContent, (error as ZodError).issues);
+    }
+
+    if (error instanceof EmailExistsError) {
+        return createProblemDetails(c, unprocessableContent, error.message);
+    }
+
+    if (error instanceof VersionInvalidError || error instanceof VersionOutdatedError) {
+        return createProblemDetails(c, preconditionFailed, error.message);
+    }
+
+    logger.error('Interner Fehler: %o', error);
+    return createProblemDetails(c, internalServerError, 'Interner Fehler');
+});
