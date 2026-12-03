@@ -23,6 +23,11 @@ jobs:
       - run: pnpm run lint
       - run: pnpm run fmt:check
       - run: pnpm run tsc
+
+      # .env ist nicht eingecheckt; fuer die Unit-Tests reicht der Platzhalter
+      # aus .env.example (DB/Keycloak werden in den Unit-Tests gemockt, die
+      # Config-Validierung (Zod) braucht aber einen Wert mit passender Laenge).
+      - run: cp .env.example .env
       - run: pnpm test --project unit
 
       # Integrationstests brauchen einen laufenden Server (TLS-Zertifikat, .env)
