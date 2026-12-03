@@ -15,7 +15,12 @@ if (pretty) {
     targets.push({
         level,
         target: 'pino-pretty',
-        options: { translateTime: 'SYS:standard', colorize: true, singleLine: true },
+        options: {
+            translateTime: 'SYS:standard',
+            colorize: true,
+            singleLine: true,
+            ignore: 'pid,hostname',
+        },
     });
 }
 

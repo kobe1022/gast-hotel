@@ -39,8 +39,9 @@ const logger = getLogger('app');
 // -----------------------------------------------------------------------------
 // M i d d l e w a r e
 // -----------------------------------------------------------------------------
+app.use(responseTime);
 if (logger.isLevelEnabled('debug')) {
-    app.use(responseTime, requestLogger);
+    app.use(requestLogger);
 }
 
 app.use(secureHeaders(), cors(corsOptions), compress());

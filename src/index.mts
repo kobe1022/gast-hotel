@@ -1,10 +1,15 @@
 import { app } from './app.mts';
+import { banner } from './logger/banner.mts';
 import { createSecureServer } from 'node:http2';
+import { disconnectDB } from './config/db.mts';
 import { getConfig } from './config/config.mts';
+import { getLogger } from './logger/logger.mts';
 import { populate } from './config/dev/db-populate.mts';
 import process from 'node:process';
 import { readFile } from 'node:fs/promises';
 import { serve } from '@hono/node-server';
+
+const logger = getLogger('server');
 
 // "Top-level await"
 const config = await getConfig();
@@ -51,11 +56,22 @@ serve(
         },
     },
     (info) => {
-        console.log(`Der Server ist mit HTTPS und Port ${info.port} gestartet`);
+        logger.info('Der Server ist mit HTTPS und Port %d gestartet', info.port);
     },
 );
 
-// KEINE asynchrone Funktion
-process.on('SIGINT', () => {
+await banner();
+
+// SIGINT durch <Strg>c, SIGTERM z.B. durch "docker stop"
+const shutdown = async () => {
+    // Pino loggt asynchron
     console.log('Der Server wird heruntergefahren.');
-});
+    try {
+        await disconnectDB();
+    } catch {
+        console.log('Fehler beim Trennen der DB-Verbindung.');
+    }
+    process.exit(0);
+};
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);

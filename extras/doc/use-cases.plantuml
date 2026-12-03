@@ -1,22 +1,35 @@
 ' Preview durch <Alt>d
 
+' Rollen wie im Python-Projekt "hotel":
+' - Suche mit ID: ADMIN und GAST (GAST nur die eigenen Daten)
+' - Suche mit Suchparametern: ADMIN
+' - Neuanlegen (Registrieren): ohne Anmeldung
+' - Aendern und Loeschen: ADMIN und GAST
+
 @startuml Use Cases
+
+left to right direction
 
 actor Besucher
 actor Gast
 actor Admin
 
 rectangle gast {
-    Besucher --> (Gast suchen)
-    Gast --> (Gast suchen)
-    Gast --> (Gast anlegen)
-    Gast --> (Gast ändern)
-    Gast --> (Buchung ansehen)
-    Admin --> (Gast suchen)
-    Admin --> (Gast anlegen)
-    Admin --> (Gast ändern)
-    Admin --> (Gast löschen)
-    Admin --> (Buchung ansehen)
+    usecase "Gast neu anlegen" as anlegen
+    usecase "Gast mit ID suchen" as suchenId
+    usecase "Gäste mit Suchparametern suchen" as suchen
+    usecase "Gast ändern" as aendern
+    usecase "Gast löschen" as loeschen
 }
+
+Besucher --> anlegen
+Gast --> suchenId
+Gast --> aendern
+Gast --> loeschen
+Admin --> anlegen
+Admin --> suchenId
+Admin --> suchen
+Admin --> aendern
+Admin --> loeschen
 
 @enduml

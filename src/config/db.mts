@@ -32,3 +32,10 @@ const adminPool = new Pool({ ...poolConfig, user: admin, password: adminPassword
 // "db" fuer die REST-/GraphQL-Schnittstelle, "dbAdmin" z.B. fuer COPY beim Neuladen der Testdaten
 export const db = drizzle({ client: pool, relations });
 export const dbAdmin = drizzle({ client: adminPool, relations });
+
+/**
+ * Alle DB-Verbindungen beim Herunterfahren des Servers trennen.
+ */
+export const disconnectDB = async () => {
+    await Promise.all([pool.end(), adminPool.end()]);
+};
