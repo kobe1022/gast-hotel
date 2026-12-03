@@ -1,0 +1,54 @@
+= Projekthandbuch: Gast-Hotel
+Team Gast-Hotel
+:toc: left
+:toclevels: 3
+:sectnums:
+:source-highlighter: rouge
+:imagesdir: .
+
+== Überblick
+
+_Gast-Hotel_ ist eine REST- und GraphQL-Schnittstelle zur Verwaltung von
+Hotelgästen (Anlegen, Suchen, Ändern, Löschen samt Adresse und Buchungen).
+Implementiert ist der Server mit TypeScript, https://hono.dev[Hono] als
+Webframework, https://orm.drizzle.team[Drizzle ORM] für den Zugriff auf
+PostgreSQL sowie https://zod.dev[Zod] für die Validierung der Eingabedaten.
+Authentifizierung und Autorisierung erfolgen über Keycloak (OIDC/OAuth 2).
+
+== Anwendungsfälle
+
+Die folgenden Anwendungsfälle ergeben sich aus den Rollen _Besucher_, _Gast_
+und _Admin_:
+
+plantuml::use-cases.plantuml[]
+
+== Komponenten
+
+Die Anwendung ist in Schichten aufgeteilt: Router (REST und GraphQL) nehmen
+Requests entgegen, validieren sie und rufen den fachlichen Service auf; der
+Service kapselt die Geschäftslogik und den Datenbankzugriff über Drizzle.
+Quer dazu liegen Security (Keycloak), Mail-Versand, Monitoring und Logging.
+
+plantuml::komponenten.plantuml[]
+
+== Datenmodell
+
+Ein Gast hat genau eine Adresse und beliebig viele Buchungen.
+
+plantuml::ER-Diagramm.plantuml[]
+
+== Ablauf: Gast anlegen
+
+Als Beispiel für den Ablauf einer Anfrage durch die Schichten zeigt das
+folgende Sequenzdiagramm das Anlegen eines neuen Gastes per `POST /gast`,
+inklusive der Prüfung auf eine bereits vergebene E-Mail-Adresse und dem
+Versand der Willkommensmail.
+
+plantuml::sequenzdiagramm.plantuml[]
+
+== Domain Storytelling
+
+Fachlich beschreibt das folgende Domain Story den Ablauf einer
+Zimmerbuchung aus Sicht von Gast und Rezeption.
+
+plantuml::domain-storytelling.plantuml[]

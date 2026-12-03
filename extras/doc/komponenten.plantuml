@@ -1,0 +1,50 @@
+' Preview durch <Alt>d
+
+@startuml Komponentendiagramm
+
+skinparam componentStyle rectangle
+
+actor Client
+
+package "gast-hotel" {
+    [REST-Router\n(src/gast/router)] as restRouter
+    [GraphQL\n(src/gast/graphql)] as graphqlRouter
+    [Validierung\n(src/gast/validation)] as validation
+    [Service\n(src/gast/service)] as service
+    [Security\n(src/security)] as security
+    [Admin/Health\n(src/admin)] as admin
+    [Mail\n(src/mail)] as mail
+    [Monitoring\n(src/monitoring)] as monitoring
+    [Logger\n(src/logger)] as logger
+    [DB-Zugriff\n(src/config/db.mts)] as db
+}
+
+database "PostgreSQL" as postgres
+cloud "Keycloak" as keycloak
+queue "SMTP\n(Mailpit)" as smtp
+cloud "Prometheus" as prometheus
+
+Client --> restRouter : HTTPS/JSON
+Client --> graphqlRouter : HTTPS/GraphQL
+Client --> admin : HTTPS
+
+restRouter --> validation
+restRouter --> service
+restRouter --> security
+graphqlRouter --> service
+
+security --> keycloak : OIDC/OAuth 2
+
+service --> db
+service --> mail
+admin --> db
+
+db --> postgres
+mail --> smtp
+monitoring --> prometheus
+
+restRouter ..> logger
+graphqlRouter ..> logger
+service ..> logger
+
+@enduml

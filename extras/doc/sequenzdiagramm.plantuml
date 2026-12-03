@@ -1,0 +1,39 @@
+' Preview durch <Alt>d
+
+@startuml Sequenzdiagramm
+
+actor Client
+participant "Router\n(gast-write-router)" as router
+participant "Validierung\n(gast-validation)" as validation
+participant "Service\n(gast-write-service)" as service
+database "DB\n(Drizzle)" as db
+participant "Mail\n(sendmail)" as mail
+
+Client -> router: POST /gast
+router -> validation: parse(body)
+validation --> router: GastNeuType
+
+router -> service: insert(gastNeu)
+activate service
+
+service -> db: SELECT ... WHERE email = ?
+db --> service: Ergebnis
+
+alt E-Mail existiert bereits
+    service --> router: EmailExistsError
+    router --> Client: 422 Unprocessable Content
+else E-Mail ist frei
+    service -> db: INSERT Gast, Adresse, Buchungen
+    db --> service: id
+
+    service -> mail: sendmail(Willkommensmail)
+    activate mail
+    mail --> service: ok
+    deactivate mail
+
+    service --> router: id
+    deactivate service
+    router --> Client: 201 Created, Location: /gast/{id}
+end
+
+@enduml
