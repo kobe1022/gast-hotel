@@ -20,7 +20,7 @@ http:
         "hasNewsletter": true,
         "geburtsdatum": "1992-03-15",
         "homepage": "https://acme.com",
-        "username": "{{$randomUserName}}",
+        "username": "{{neuerUsername}}",
         "adresse": {
           "plz": "76133",
           "ort": "Karlsruhe"
@@ -42,6 +42,10 @@ http:
 
 runtime:
   scripts:
+    - type: before-request
+      code: |-
+        // eindeutig bei jedem Lauf und hoechstens 20 Zeichen
+        bru.setVar('neuerUsername', `rest${Date.now().toString(36)}`);
     - type: tests
       code: |-
         test('Location-Header verweist auf den neuen Gast', () => {

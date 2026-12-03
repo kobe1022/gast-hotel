@@ -1,0 +1,11 @@
+info:
+  name: Token
+  type: folder
+  seq: 2
+
+request:
+  auth: inherit
+
+docs:
+  content: Tokens anfordern. Die Mutationen benutzen die Tokens aus diesem Ordner.
+  type: text/markdown

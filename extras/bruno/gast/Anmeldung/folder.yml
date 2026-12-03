@@ -1,0 +1,11 @@
+info:
+  name: Anmeldung
+  type: folder
+  seq: 5
+
+request:
+  auth: inherit
+
+docs:
+  content: Anmeldung ueber den eigenen Server und Pruefung des Tokens.
+  type: text/markdown

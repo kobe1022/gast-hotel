@@ -1,0 +1,68 @@
+info:
+  name: Neuer Gast ist verboten
+  type: graphql
+  seq: 1
+
+graphql:
+  method: POST
+  url: "{{graphqlUrl}}"
+  headers:
+    - name: Accept
+      value: application/graphql-response+json
+  body:
+    query: |-
+      mutation {
+        create(
+          input: {
+            vorname: "Anna"
+            nachname: "Neumann"
+            email: "{{neueEmail}}"
+            treuestufe: 2
+            hasNewsletter: true
+            geburtsdatum: "1992-03-15"
+            homepage: "https://acme.com"
+            username: "{{neuerUsername}}"
+            adresse: { plz: "76133", ort: "Karlsruhe" }
+            buchungen: [
+              {
+                betrag: 199.9
+                waehrung: "EUR"
+                zimmerkategorie: DOPPELZIMMER
+                verpflegung: FRUEHSTUECK
+                zahlungsart: KREDITKARTE
+                anreise: "2026-03-01"
+                abreise: "2026-03-04"
+                anzahlGaeste: 2
+              }
+            ]
+          }
+        ) {
+          id
+        }
+      }
+  auth:
+    type: bearer
+    token: "{{gastToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const suffix = Date.now().toString(36);
+        bru.setVar('neuerUsername', `neu${suffix}`);
+        bru.setVar('neueEmail', `neu.${suffix}@acme.de`);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 200
+    - expression: res.body.errors
+      operator: isArray
+    - expression: res.body.errors[0].extensions.code
+      operator: eq
+      value: FORBIDDEN
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,55 @@
+info:
+  name: Gast mit ID 20
+  type: graphql
+  seq: 1
+
+graphql:
+  method: POST
+  url: "{{graphqlUrl}}"
+  headers:
+    - name: Accept
+      value: application/graphql-response+json
+  body:
+    query: |-
+      query {
+        gast(id: "20") {
+          id
+          version
+          vorname
+          nachname
+          email
+          treuestufe
+          hasNewsletter
+          geburtsdatum
+          username
+          adresse {
+            plz
+            ort
+          }
+          buchungen {
+            betrag
+            zimmerkategorie
+          }
+        }
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 200
+    - expression: res.body.data.gast.nachname
+      operator: eq
+      value: Becker
+    - expression: res.body.data.gast.adresse.ort
+      operator: eq
+      value: Augsburg
+    - expression: res.body.data.gast.buchungen
+      operator: isArray
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

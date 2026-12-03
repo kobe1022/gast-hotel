@@ -1,0 +1,20 @@
+info:
+  name: Ohne Token
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{authUrl}}/me"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 401
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

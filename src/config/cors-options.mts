@@ -9,7 +9,7 @@ export const corsOptions = {
         'https://localhost:8843',
     ],
     // Access-Control-Allow-Methods
-    allowMethods: ['GET', 'HEAD', 'POST', 'PUT', 'DELETE'],
+    allowMethods: ['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'QUERY'],
     // Access-Control-Allow-Headers
     allowHeaders: [
         'Origin',

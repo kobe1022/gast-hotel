@@ -1,0 +1,11 @@
+info:
+  name: GraphQL
+  type: folder
+  seq: 6
+
+request:
+  auth: inherit
+
+docs:
+  content: GraphQL-Schnittstelle unter `/graphql`.
+  type: text/markdown

@@ -21,6 +21,14 @@ request:
     - name: baseUrl
       value: http://localhost:3000
       disabled: true
+    - name: oidcUrl
+      value: https://localhost:8843/realms/python
+    - name: oidcTokenUrl
+      value: "{{oidcUrl}}/protocol/openid-connect/token"
+    - name: authUrl
+      value: "{{baseUrl}}/auth"
+    - name: graphqlUrl
+      value: "{{baseUrl}}/graphql"
 bundled: false
 extensions:
   bruno:

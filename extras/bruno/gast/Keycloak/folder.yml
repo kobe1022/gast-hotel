@@ -1,0 +1,11 @@
+info:
+  name: Keycloak
+  type: folder
+  seq: 4
+
+request:
+  auth: inherit
+
+docs:
+  content: Direkt an Keycloak. Das Client Secret steht in der Datei `.env` der Collection.
+  type: text/markdown

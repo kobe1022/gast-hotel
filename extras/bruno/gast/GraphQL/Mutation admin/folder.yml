@@ -1,0 +1,11 @@
+info:
+  name: Mutation admin
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit
+
+docs:
+  content: Neuanlegen mit der Rolle `admin`. Vorher `Token/Token als admin` aufrufen.
+  type: text/markdown

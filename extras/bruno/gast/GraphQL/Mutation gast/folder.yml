@@ -1,0 +1,11 @@
+info:
+  name: Mutation gast
+  type: folder
+  seq: 4
+
+request:
+  auth: inherit
+
+docs:
+  content: Die Rolle `gast` darf nichts anlegen. Vorher `Token/Token als gast` aufrufen.
+  type: text/markdown

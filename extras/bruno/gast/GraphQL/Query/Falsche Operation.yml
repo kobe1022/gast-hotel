@@ -1,0 +1,36 @@
+info:
+  name: Falsche Operation
+  type: graphql
+  seq: 9
+
+graphql:
+  method: POST
+  url: "{{graphqlUrl}}"
+  headers:
+    - name: Accept
+      value: application/graphql-response+json
+  body:
+    query: |-
+      query {
+        gggast(id: "20") {
+          nachname
+        }
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 400
+    - expression: res.body.errors
+      operator: isArray
+    - expression: res.body.errors[0].extensions.code
+      operator: eq
+      value: GRAPHQL_VALIDATION_FAILED
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,48 @@
+info:
+  name: Alle Gaeste
+  type: graphql
+  seq: 3
+
+graphql:
+  method: POST
+  url: "{{graphqlUrl}}"
+  headers:
+    - name: Accept
+      value: application/graphql-response+json
+  body:
+    query: |-
+      query {
+        gaeste {
+          id
+          version
+          vorname
+          nachname
+          email
+          treuestufe
+          hasNewsletter
+          geburtsdatum
+          username
+          adresse {
+            plz
+            ort
+          }
+        }
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 200
+    - expression: res.body.data.gaeste
+      operator: isArray
+    - expression: res.body.data.gaeste.length
+      operator: gte
+      value: 5
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

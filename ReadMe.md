@@ -264,3 +264,21 @@ docker scout cves gast-hotel:local
 Der Workflow `.github/workflows/docker.yml` baut das Image, startet damit das
 Gesamtsystem und ruft Docker Scout auf, sobald die Secrets `DOCKERHUB_USERNAME` und
 `DOCKERHUB_TOKEN` im Repository angelegt sind.
+
+## Anmeldung
+
+Der Server holt Tokens bei Keycloak und prueft sie mit _jose_ (Signatur, Aussteller,
+Audience, Ablauf):
+
+| Aufruf              | Ergebnis                                                 |
+| ------------------- | -------------------------------------------------------- |
+| `QUERY /auth/token` | Tokens zu `username` und `password`, sonst 401           |
+| `GET /auth/me`      | Benutzername und Rollen zum Bearer-Token, sonst 401      |
+
+## GraphQL
+
+`POST /graphql` bietet die Queries `gast` und `gaeste` sowie die Mutationen `create`
+und `token`. `create` braucht im Header `Authorization` einen Token mit der Rolle
+`admin`.
+
+Der Schutz der REST-Endpunkte nach Rollen folgt noch.

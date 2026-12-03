@@ -1,0 +1,23 @@
+info:
+  name: Ungueltiger Token wird abgelehnt
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{authUrl}}/me"
+  headers:
+    - name: Authorization
+      value: "Bearer {{accessToken}}x"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 401
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

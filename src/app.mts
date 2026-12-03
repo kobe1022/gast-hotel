@@ -12,11 +12,14 @@ import {
     internalServerError,
     notFound,
     preconditionFailed,
+    unauthorized,
     unprocessableContent,
 } from './problem-details.mts';
 import { BadRequestError } from './gast/router/errors.mts';
 import { Hono } from 'hono';
+import { UnauthorizedError } from './security/errors.mts';
 import { type ZodError } from 'zod';
+import { authRouter } from './security/auth-router.mts';
 import { compress } from 'hono/compress';
 import { cors } from 'hono/cors';
 import { corsOptions } from './config/cors-options.mts';
@@ -24,6 +27,7 @@ import { devRouter } from './config/dev/dev-router.mts';
 import { router as gastRouter } from './gast/router/gast-router.mts';
 import { router as gastWriteRouter } from './gast/router/gast-write-router.mts';
 import { getLogger } from './logger/logger.mts';
+import { graphqlApp } from './gast/graphql/graphql-app.mts';
 import { healthRouter } from './admin/health-router.mts';
 import { paths } from './config/paths.mts';
 import { requestLogger } from './logger/request-logger.mts';
@@ -54,6 +58,9 @@ app.route(paths.gast, gastRouter);
 app.route(paths.gast, gastWriteRouter);
 app.route(paths.health, healthRouter);
 app.route(paths.dev, devRouter);
+app.route(paths.auth, authRouter);
+// Yoga baut eine Hono-App mit Basispfad "/graphql"
+app.route('/', graphqlApp);
 
 // -----------------------------------------------------------------------------
 // E r r o r   H a n d l e r
@@ -86,6 +93,10 @@ app.onError((error, c) => {
 
     if (error instanceof VersionInvalidError || error instanceof VersionOutdatedError) {
         return createProblemDetails(c, preconditionFailed, error.message);
+    }
+
+    if (error instanceof UnauthorizedError) {
+        return createProblemDetails(c, unauthorized, error.message);
     }
 
     logger.error('Interner Fehler: %o', error);

@@ -16,6 +16,9 @@ export default defineConfig({
                     name: 'unit',
                     environment: 'node',
                     include: ['src/**/*.test.mts'],
+                    // sonst laedt Vitest das Paket "graphql" doppelt (Entwicklungs-
+                    // und Produktionsfassung) und Yoga verdeckt die eigenen Fehler
+                    server: { deps: { inline: [/graphql/u] } },
                     // Platzhalter, damit die Konfiguration auch ohne ".env" gueltig ist
                     env: { CLIENT_SECRET: 'x'.repeat(lenKeycloakSecret) },
                 },
@@ -25,7 +28,7 @@ export default defineConfig({
                     name: 'integration',
                     environment: 'node',
                     include: ['test/integration/**/*.test.mts'],
-                    // GraphQL ist noch nicht umgesetzt, die Dateien sind leer
+                    // die Integrationstests fuer GraphQL folgen noch, die Dateien sind leer
                     exclude: ['test/integration/graphql/**'],
                     globalSetup: ['test/integration/setup.global.mts'],
                     // alle Dateien benutzen dieselbe DB: nacheinander ausfuehren

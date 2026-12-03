@@ -1,7 +1,7 @@
 # Hinweise zu Bruno
 
-Die Collection `extras/bruno/gast` enthält die Aufrufe für die REST-Schnittstelle des
-Servers. _Bruno_ gibt es als Desktop-App und als Erweiterung für Visual Studio Code.
+Die Collection `extras/bruno/gast` enthält die Aufrufe für die REST- und die
+GraphQL-Schnittstelle des Servers. _Bruno_ gibt es als Desktop-App und als Erweiterung für Visual Studio Code.
 
 ## Collection öffnen
 
@@ -27,9 +27,17 @@ Certificate_ eingetragen werden.
 | `REST/Aendern`             | PUT mit If-Match: 204, 412 (alte Version), 428 (ohne If-Match), 422 |
 | `REST/Loeschen`            | DELETE: immer 204                                                |
 | `Dev`                      | Testdaten neu laden                                              |
+| `Keycloak`                 | Access Token direkt von Keycloak                                 |
+| `Anmeldung`                | Token ueber den eigenen Server, gueltig und ungueltig            |
+| `GraphQL/Query`            | Gast mit ID, Suche, Fehlerfaelle                                 |
+| `GraphQL/Token`            | Tokens fuer `admin` und `gast`                                   |
+| `GraphQL/Mutation admin`   | Neuanlegen, ungueltige Daten, ohne und mit falschem Token        |
+| `GraphQL/Mutation gast`    | Neuanlegen ist verboten                                          |
 
-Die Aufrufe zu Token, Keycloak, GraphQL und Prometheus kommen mit den jeweiligen
-Aufgaben hinzu.
+Die Aufrufe zu Prometheus kommen mit der jeweiligen Aufgabe hinzu.
+
+Fuer den Ordner `Keycloak` steht das Client Secret in der Datei `.env` in diesem
+Verzeichnis (wird nicht eingecheckt): `CLIENT_SECRET=...`
 
 ## Reihenfolge und Testdaten
 
@@ -47,5 +55,5 @@ Ohne Oberfläche läuft die Collection so:
     pnpm dlx @usebruno/cli run -r --env gast --insecure
 ```
 
-Bei `Neuer Gast` erzeugt Bruno mit `{{$randomEmail}}` bei jedem Aufruf eine neue
-E-Mail-Adresse.
+Die Aufrufe zum Neuanlegen erzeugen bei jedem Lauf neue E-Mail-Adressen und
+Benutzernamen.
