@@ -1,0 +1,13 @@
+info:
+  name: Dev
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit
+
+docs:
+  content: >-
+    Nur für die Entwicklung (NODE_ENV=development oder test und db.populate = true):
+    Testdaten neu laden. Dabei gehen alle Änderungen verloren.
+  type: text/markdown

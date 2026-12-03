@@ -25,8 +25,10 @@ const gastNeu = {
     email: 'anna.neumann@acme.com',
     treuestufe: 2,
     hasNewsletter: true,
+    geburtsdatum: '1992-03-15',
     username: 'aneumann',
     adresse: { plz: '76133', ort: 'Karlsruhe' },
+    buchungen: [],
 };
 
 const post = async (body: string) =>

@@ -11,6 +11,7 @@ import { existsById, findVersionById } from './gast-service.mts';
 import { db } from '../../config/db.mts';
 import { getLogger } from '../../logger/logger.mts';
 import { sendmail } from '../../mail/sendmail.mts';
+import { withUniqueEmail } from './email-conflict.mts';
 
 const logger = getLogger('gast-write-service');
 
@@ -71,20 +72,9 @@ const sendWillkommensmail = async (id: number, { vorname, nachname, email }: Gas
     await sendmail({ subject, body, to: email });
 };
 
-/**
- * Ein neuer Gast soll angelegt werden, einschließlich Adresse und Buchungen.
- * @param gastNeu Der neu abzulegende Gast
- * @returns Die ID des neu angelegten Gastes
- * @throws EmailExistsError falls die E-Mail-Adresse bereits existiert
- */
-export const insert = async (gastNeu: GastNeuType): Promise<number> => {
-    logger.debug('insert: gastNeu=%o', gastNeu);
-    await checkUniqueEmail(gastNeu.email);
-
-    const { adresse, buchungen, ...gast } = gastNeu;
-
-    // alles oder nichts: Gast, Adresse und Buchungen in einer Transaktion
-    const gastId = await db.transaction(async (tx) => {
+// alles oder nichts: Gast, Adresse und Buchungen in einer Transaktion
+const insertInTransaction = async ({ adresse, buchungen, ...gast }: GastNeuType) =>
+    await db.transaction(async (tx) => {
         const [gastInsert] = await tx
             .insert(gastTable)
             .values(gast)
@@ -96,7 +86,7 @@ export const insert = async (gastNeu: GastNeuType): Promise<number> => {
 
         await tx.insert(adresseTable).values({ ...adresse, gastId: id });
 
-        if (buchungen !== undefined && buchungen.length > 0) {
+        if (buchungen.length > 0) {
             // numeric wird von Drizzle als String verarbeitet
             const buchungenInsert = buchungen.map((buchung) => {
                 return { ...buchung, betrag: buchung.betrag.toString(), gastId: id };
@@ -106,6 +96,21 @@ export const insert = async (gastNeu: GastNeuType): Promise<number> => {
 
         return id;
     });
+
+/**
+ * Ein neuer Gast soll angelegt werden, einschließlich Adresse und Buchungen.
+ * @param gastNeu Der neu abzulegende Gast
+ * @returns Die ID des neu angelegten Gastes
+ * @throws EmailExistsError falls die E-Mail-Adresse bereits existiert
+ */
+export const insert = async (gastNeu: GastNeuType): Promise<number> => {
+    logger.debug('insert: gastNeu=%o', gastNeu);
+    await checkUniqueEmail(gastNeu.email);
+
+    const gastId = await withUniqueEmail(
+        gastNeu.email,
+        async () => await insertInTransaction(gastNeu),
+    );
 
     await sendWillkommensmail(gastId, gastNeu);
 
@@ -159,20 +164,23 @@ export const update = async (
 
     await checkUniqueEmail(gast.email, id);
 
-    // PUT ersetzt die Daten: nicht angegebene optionale Werte werden NULL.
+    // PUT ersetzt die Daten: eine nicht angegebene Homepage wird NULL.
     // Die Bedingung "version = versionDb" erkennt auch Aenderungen, die zwischen der
     // Pruefung oben und dem UPDATE erfolgt sind (Lost Update): dann gibt es keine Zeile.
-    const [updated] = await db
-        .update(gastTable)
-        .set({
-            ...gast,
-            geburtsdatum: gast.geburtsdatum ?? null,
-            homepage: gast.homepage ?? null,
-            version: versionDb + 1,
-            aktualisiert: sql`now()`,
-        })
-        .where(and(eq(gastTable.id, id), eq(gastTable.version, versionDb)))
-        .returning({ version: gastTable.version });
+    const [updated] = await withUniqueEmail(
+        gast.email,
+        async () =>
+            await db
+                .update(gastTable)
+                .set({
+                    ...gast,
+                    homepage: gast.homepage ?? null,
+                    version: versionDb + 1,
+                    aktualisiert: sql`now()`,
+                })
+                .where(and(eq(gastTable.id, id), eq(gastTable.version, versionDb)))
+                .returning({ version: gastTable.version }),
+    );
     if (updated === undefined) {
         logger.debug('update: gleichzeitig geaendert');
         throw new VersionOutdatedError(version);

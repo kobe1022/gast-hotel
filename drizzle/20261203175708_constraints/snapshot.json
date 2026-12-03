@@ -1,0 +1,238 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d2bfea71-fe4c-4a5b-926c-2e4827f52deb",
+  "prevIds": ["92bb5014-365d-4b22-9b19-b0177503fcec"],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "gast", "gast", "has_newsletter"],
+      "writes": ["s|colprop|gast.gast.has_newsletter.default"],
+      "reads": [
+        "n|tbl|gast.gast",
+        "n|sch|gast",
+        "n|col|gast.gast.has_newsletter"
+      ],
+      "sqlHash": "59fac03ec6efc38f"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "gast", "adresse", "adresse_plz_idx"],
+      "writes": [
+        "s|idx|gast.adresse_plz_idx",
+        "n|idx|gast.adresse_plz_idx",
+        "e|idx|gast.adresse_plz_idx",
+        "n|rel|gast.adresse_plz_idx"
+      ],
+      "reads": ["n|tbl|gast.adresse", "n|sch|gast", "n|col|gast.adresse.plz"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "gast", "gast", "gast_nachname_idx"],
+      "writes": [
+        "s|idx|gast.gast_nachname_idx",
+        "n|idx|gast.gast_nachname_idx",
+        "e|idx|gast.gast_nachname_idx",
+        "n|rel|gast.gast_nachname_idx"
+      ],
+      "reads": ["n|tbl|gast.gast", "n|sch|gast", "n|col|gast.gast.nachname"]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": ["table", "gast", "adresse"],
+      "writes": [
+        "s|ck|gast.adresse.adresse_plz_check",
+        "n|ck|gast.adresse.adresse_plz_check",
+        "e|ck|gast.adresse.adresse_plz_check",
+        "n|con|gast.adresse.adresse_plz_check"
+      ],
+      "reads": ["n|tbl|gast.adresse", "n|sch|gast", "n|col|gast.adresse.plz"]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": ["table", "gast", "buchung"],
+      "writes": [
+        "s|ck|gast.buchung.buchung_waehrung_check",
+        "n|ck|gast.buchung.buchung_waehrung_check",
+        "e|ck|gast.buchung.buchung_waehrung_check",
+        "n|con|gast.buchung.buchung_waehrung_check"
+      ],
+      "reads": [
+        "n|tbl|gast.buchung",
+        "n|sch|gast",
+        "n|col|gast.buchung.waehrung"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": ["table", "gast", "buchung"],
+      "writes": [
+        "s|ck|gast.buchung.buchung_abreise_check",
+        "n|ck|gast.buchung.buchung_abreise_check",
+        "e|ck|gast.buchung.buchung_abreise_check",
+        "n|con|gast.buchung.buchung_abreise_check"
+      ],
+      "reads": [
+        "n|tbl|gast.buchung",
+        "n|sch|gast",
+        "n|col|gast.buchung.abreise",
+        "n|col|gast.buchung.anreise"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": ["table", "gast", "buchung"],
+      "writes": [
+        "s|ck|gast.buchung.buchung_anzahl_gaeste_check",
+        "n|ck|gast.buchung.buchung_anzahl_gaeste_check",
+        "e|ck|gast.buchung.buchung_anzahl_gaeste_check",
+        "n|con|gast.buchung.buchung_anzahl_gaeste_check"
+      ],
+      "reads": [
+        "n|tbl|gast.buchung",
+        "n|sch|gast",
+        "n|col|gast.buchung.anzahl_gaeste"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": ["table", "gast", "gast"],
+      "writes": [
+        "s|ck|gast.gast.gast_treuestufe_check",
+        "n|ck|gast.gast.gast_treuestufe_check",
+        "e|ck|gast.gast.gast_treuestufe_check",
+        "n|con|gast.gast.gast_treuestufe_check"
+      ],
+      "reads": ["n|tbl|gast.gast", "n|sch|gast", "n|col|gast.gast.treuestufe"]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": ["table", "gast", "gast"],
+      "writes": [
+        "s|ck|gast.gast.gast_geburtsdatum_check",
+        "n|ck|gast.gast.gast_geburtsdatum_check",
+        "e|ck|gast.gast.gast_geburtsdatum_check",
+        "n|con|gast.gast.gast_geburtsdatum_check"
+      ],
+      "reads": ["n|tbl|gast.gast", "n|sch|gast", "n|col|gast.gast.geburtsdatum"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "gast",
+        "table": "adresse",
+        "name": "adresse_plz_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "plz",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "gast",
+        "table": "gast",
+        "name": "gast_nachname_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "nachname",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "gast",
+        "table": "adresse",
+        "name": "adresse_plz_check",
+        "value": "\"plz\" ~ '^[0-9]{5}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "gast",
+        "table": "buchung",
+        "name": "buchung_waehrung_check",
+        "value": "\"waehrung\" ~ '^[A-Z]{3}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "gast",
+        "table": "buchung",
+        "name": "buchung_abreise_check",
+        "value": "\"abreise\" > \"anreise\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "gast",
+        "table": "buchung",
+        "name": "buchung_anzahl_gaeste_check",
+        "value": "\"anzahl_gaeste\" BETWEEN 1 AND 10",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "gast",
+        "table": "gast",
+        "name": "gast_treuestufe_check",
+        "value": "\"treuestufe\" BETWEEN 0 AND 9",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "gast",
+        "table": "gast",
+        "name": "gast_geburtsdatum_check",
+        "value": "\"geburtsdatum\" < current_date",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"gast\",\"gast\",\"has_newsletter\"]",
+      "set": {
+        "default": "false"
+      }
+    }
+  ]
+}

@@ -23,8 +23,7 @@ http:
         "treuestufe": 4,
         "hasNewsletter": false,
         "geburtsdatum": "1990-01-02",
-        "homepage": "https://acme.com",
-        "username": "anagel"
+        "homepage": "https://acme.com"
       }
   auth: inherit
 

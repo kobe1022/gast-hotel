@@ -41,7 +41,7 @@ const gastUpdate: GastUpdateType = {
     email: 'alexander.nagel@acme.com',
     treuestufe: 4,
     hasNewsletter: false,
-    username: 'anagel',
+    geburtsdatum: '1990-01-02',
 };
 
 // oxlint-disable-next-line max-lines-per-function
@@ -76,7 +76,7 @@ describe('gast-write-service: update', () => {
         expect(setMock).toHaveBeenCalledWith(
             expect.objectContaining({
                 nachname: 'Nagel',
-                geburtsdatum: null,
+                geburtsdatum: '1990-01-02',
                 homepage: null,
                 version: VERSION_DB + 1,
             }),

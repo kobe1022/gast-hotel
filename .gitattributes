@@ -6,3 +6,6 @@
 *.jpg binary
 *.cer binary
 *.pem binary
+
+# Skripte fuer Linux-Container
+*.sh text eol=lf

@@ -1,6 +1,7 @@
-import { Pool } from 'pg';
+import { Pool, type PoolConfig } from 'pg';
+import { configURL, getConfig } from './config.mts';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { getConfig } from './config.mts';
+import { readCertificate } from './db-certificate.mts';
 import { relations } from '../db/relations.mts';
 
 // "Top-level await"
@@ -8,19 +9,26 @@ const config = await getConfig();
 const {
     admin,
     adminPassword,
+    cert,
     database,
     host,
     password,
     poolConnectionTimeoutMillis,
     poolIdleTimeoutMillis,
     poolMax,
+    tlsMaxVersion,
+    tlsMinVersion,
     user,
 } = config.db;
 
-// TLS fuer die DB-Verbindung ist noch nicht konfiguriert, siehe db.cert/tlsMinVersion/tlsMaxVersion
-const poolConfig = {
+// Der Pfad zum Zertifikat ist relativ zum Verzeichnis "src"
+const ca = await readCertificate(new URL(cert, new URL('..', configURL)));
+
+const poolConfig: PoolConfig = {
     database,
     host,
+    ssl: { ca, minVersion: tlsMinVersion, maxVersion: tlsMaxVersion },
+    sslnegotiation: 'direct',
     max: poolMax,
     idleTimeoutMillis: poolIdleTimeoutMillis,
     connectionTimeoutMillis: poolConnectionTimeoutMillis,

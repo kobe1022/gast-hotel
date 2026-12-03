@@ -20,6 +20,7 @@ import { type ZodError } from 'zod';
 import { compress } from 'hono/compress';
 import { cors } from 'hono/cors';
 import { corsOptions } from './config/cors-options.mts';
+import { devRouter } from './config/dev/dev-router.mts';
 import { router as gastRouter } from './gast/router/gast-router.mts';
 import { router as gastWriteRouter } from './gast/router/gast-write-router.mts';
 import { getLogger } from './logger/logger.mts';
@@ -52,6 +53,7 @@ app.use(secureHeaders(), cors(corsOptions), compress());
 app.route(paths.gast, gastRouter);
 app.route(paths.gast, gastWriteRouter);
 app.route(paths.health, healthRouter);
+app.route(paths.dev, devRouter);
 
 // -----------------------------------------------------------------------------
 // E r r o r   H a n d l e r

@@ -1,3 +1,4 @@
+// oxlint-disable no-magic-numbers
 import { GastNeuSchema, GastUpdateSchema } from './gast-validation.mts';
 import { describe, expect, test } from 'vitest';
 import { ZodError } from 'zod';
@@ -46,13 +47,49 @@ describe('gast-validation', () => {
 
     test('GastNeuSchema: nur Pflichtfelder', () => {
         // given
-        const { geburtsdatum, homepage, buchungen, ...pflicht } = gastNeu;
+        const { homepage, ...pflicht } = gastNeu;
 
         // when / then
-        expect(geburtsdatum).toBeDefined();
         expect(homepage).toBeDefined();
-        expect(buchungen).toBeDefined();
-        expect(GastNeuSchema.safeParse(pflicht).success).toBe(true);
+        expect(GastNeuSchema.safeParse({ ...pflicht, buchungen: [] }).success).toBe(true);
+    });
+
+    test.each([
+        ['nachname', 'neumann'],
+        ['nachname', 'Neumann2'],
+        ['vorname', 'A'.repeat(65)],
+        ['treuestufe', 0],
+        ['treuestufe', 10],
+        ['geburtsdatum', '2999-01-01'],
+        ['username', 'ab'],
+        ['username', 'a'.repeat(21)],
+    ])('GastNeuSchema: ungueltiger Wert fuer %s: %s', (property, wert) => {
+        // when / then
+        expect(pfade({ ...gastNeu, [property]: wert })).toStrictEqual([property]);
+    });
+
+    test.each([
+        ['nachname', 'Müller-Lüdenscheidt'],
+        ['treuestufe', 9],
+    ])('GastNeuSchema: gueltiger Wert fuer %s: %s', (property, wert) => {
+        // when / then
+        expect(GastNeuSchema.safeParse({ ...gastNeu, [property]: wert }).success).toBe(true);
+    });
+
+    test.each([-1, 1.234, 100_000_000])('GastNeuSchema: ungueltiger Betrag %d', (betrag) => {
+        // given
+        const buchungen = [{ ...gastNeu.buchungen[0], betrag }];
+
+        // when / then
+        expect(pfade({ ...gastNeu, buchungen })).toStrictEqual(['buchungen.0.betrag']);
+    });
+
+    test.each([0.1, 450.55, 99_999_999.99])('GastNeuSchema: gueltiger Betrag %d', (betrag) => {
+        // given
+        const buchungen = [{ ...gastNeu.buchungen[0], betrag }];
+
+        // when / then
+        expect(GastNeuSchema.safeParse({ ...gastNeu, buchungen }).success).toBe(true);
     });
 
     test('GastNeuSchema: ungueltige Daten liefern eine Liste der Fehler', () => {
@@ -61,7 +98,7 @@ describe('gast-validation', () => {
             ...gastNeu,
             vorname: '',
             email: 'keine-email',
-            treuestufe: 9,
+            treuestufe: 10,
             homepage: 'anyHomepage',
             adresse: { plz: '1', ort: '' },
             buchungen: [{ ...gastNeu.buchungen[0], betrag: -1, abreise: '2026-02-01' }],
@@ -85,7 +122,9 @@ describe('gast-validation', () => {
         expect(pfade({ vorname: 'Anna', gibtsnicht: true })).toStrictEqual([
             '',
             'adresse',
+            'buchungen',
             'email',
+            'geburtsdatum',
             'hasNewsletter',
             'nachname',
             'treuestufe',
@@ -93,13 +132,14 @@ describe('gast-validation', () => {
         ]);
     });
 
-    test('GastUpdateSchema: ohne Adresse und Buchungen', () => {
+    test('GastUpdateSchema: ohne Adresse, Buchungen und Benutzername', () => {
         // given
-        const { adresse, buchungen, ...update } = gastNeu;
+        const { adresse, buchungen, username, ...update } = gastNeu;
 
         // when / then
         expect(adresse).toBeDefined();
         expect(buchungen).toBeDefined();
+        expect(GastUpdateSchema.safeParse({ ...update, username }).success).toBe(false);
         expect(GastUpdateSchema.safeParse(update).success).toBe(true);
         expect(GastUpdateSchema.safeParse(gastNeu).success).toBe(false);
     });

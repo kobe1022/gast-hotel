@@ -139,3 +139,23 @@ describe('gast-service: find', () => {
         expect(selectMock).not.toHaveBeenCalled();
     });
 });
+
+describe('find mit ungueltigen Werten', () => {
+    beforeEach(() => {
+        vi.resetAllMocks();
+    });
+
+    test.each<Record<string, string>>([
+        { treuestufe: 'abc' },
+        { treuestufe: '12' },
+        { hasNewsletter: 'xyz' },
+        { nachname: 'a', treuestufe: '' },
+    ])('NotFoundError ohne DB-Zugriff: %o', async (suchparameter) => {
+        // when
+        const result = find(suchparameter, { number: 0, size: 5 });
+
+        // then
+        await expect(result).rejects.toThrow(NotFoundError);
+        expect(selectMock).not.toHaveBeenCalled();
+    });
+});

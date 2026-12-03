@@ -63,6 +63,7 @@ const gastNeu: GastNeuType = {
     email: 'anna.neumann@acme.com',
     treuestufe: 2,
     hasNewsletter: true,
+    geburtsdatum: '1992-03-15',
     username: 'aneumann',
     adresse: { plz: '76133', ort: 'Karlsruhe' },
     buchungen: [
@@ -124,15 +125,13 @@ describe('gast-write-service: insert', () => {
 
     test('neuer Gast ohne Buchungen', async () => {
         // given
-        const { buchungen, ...ohneBuchungen } = gastNeu;
         limitMock.mockResolvedValueOnce([]);
         returningMock.mockResolvedValueOnce([{ id: 1 }]);
 
         // when
-        await insert(ohneBuchungen);
+        await insert({ ...gastNeu, buchungen: [] });
 
         // then
-        expect(buchungen).toBeDefined();
         // nur Gast und Adresse
         expect(insertMock).toHaveBeenCalledTimes(ANZAHL_INSERTS_OHNE_BUCHUNGEN);
     });

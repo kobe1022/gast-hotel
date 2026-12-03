@@ -1,5 +1,6 @@
 import { find, findById } from '../service/gast-service.mts';
 import { Hono } from 'hono';
+import { acceptJson } from './accept.mts';
 import { createPage } from './page.mts';
 import { createPageable } from '../service/pageable.mts';
 import { getLogger } from '../../logger/logger.mts';
@@ -17,7 +18,7 @@ const logger = getLogger('gast-router');
 // =============================================================================
 // S u c h e   m i t   P f a d - P a r a m e t e r
 // =============================================================================
-router.get('/:id', async (c) => {
+router.get('/:id', acceptJson, async (c) => {
     const { req } = c;
     const id = Number.parseInt(req.param('id'), 10);
     logger.debug('get: id=%d', id);
@@ -45,7 +46,7 @@ router.get('/:id', async (c) => {
 // =============================================================================
 // S u c h e   m i t   Q u e r y - P a r a m e t e r
 // =============================================================================
-router.get('/', async (c) => {
+router.get('/', acceptJson, async (c) => {
     const queryParams = c.req.query();
     logger.debug('get: queryParams=%o', queryParams);
 

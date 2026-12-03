@@ -17,6 +17,7 @@ vi.mock(
 const ID = 1000;
 const OK = 200;
 const NOT_MODIFIED = 304;
+const NOT_ACCEPTABLE = 406;
 const VERSION = 3;
 
 const gastSelect: Readonly<GastSelect> = {
@@ -63,5 +64,32 @@ describe('GET /gast/:id mit ETag', () => {
 
         // then
         expect(response.status).toBe(OK);
+    });
+});
+
+describe('GET /gast/:id mit Accept', () => {
+    beforeEach(() => {
+        vi.resetAllMocks();
+        findByIdMock.mockResolvedValue(new GastDTO(gastSelect));
+    });
+
+    test.each(['application/json', 'text/html,application/xml,*/*;q=0.8', '*/*'])(
+        '200 bei Accept %s',
+        async (accept) => {
+            // when
+            const response = await app.request(`/gast/${ID}`, { headers: { Accept: accept } });
+
+            // then
+            expect(response.status).toBe(OK);
+        },
+    );
+
+    test.each([`/gast/${ID}`, '/gast'])('406 bei Accept text/xml: %s', async (path) => {
+        // when
+        const response = await app.request(path, { headers: { Accept: 'text/xml' } });
+
+        // then
+        expect(response.status).toBe(NOT_ACCEPTABLE);
+        expect(findByIdMock).not.toHaveBeenCalled();
     });
 });

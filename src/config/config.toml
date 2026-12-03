@@ -10,8 +10,7 @@ allowHTTP1 = true
 #user = "gast"
 #admin = "postgres"
 #database = "gast"
-password = "p"
-adminPassword = "p"
+# Passwoerter: DB_PASSWORD und DB_ADMIN_PASSWORD in .env
 host = "localhost"
 #cert = "config/postgresql/server.crt"
 #tlsMinVersion = "TLSv1.3"

@@ -131,6 +131,15 @@ export const checkKeys = (keys: string[]) => {
     return keys.every((key) => suchparameterNamen.includes(key));
 };
 
+export const checkValues = ({ treuestufe, hasNewsletter }: Suchparameter) => {
+    logger.debug('checkValues: treuestufe=%s, hasNewsletter=%s', treuestufe, hasNewsletter);
+    // Treuestufe als Ziffer, Newsletter als Wahrheitswert
+    return (
+        (treuestufe === undefined || /^\d$/u.test(String(treuestufe))) &&
+        (hasNewsletter === undefined || /^(?:true|false)$/iu.test(String(hasNewsletter)))
+    );
+};
+
 /**
  * Gäste asynchron suchen.
  * @param suchparameter JSON-Objekt mit Suchparameter.
@@ -150,8 +159,8 @@ export const find = async (
         return await findAll(pageable);
     }
 
-    // Falsche Namen fuer Suchparameter?
-    if (!checkKeys(keys)) {
+    // Falsche Namen oder Werte fuer Suchparameter?
+    if (!checkKeys(keys) || !checkValues(suchparameter as Suchparameter)) {
         logger.debug('Ungueltige Suchparameter');
         throw new NotFoundError('Ungueltige Suchparameter');
     }

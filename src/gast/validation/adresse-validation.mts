@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const MAX_LAENGE = 100;
+const MAX_LAENGE = 64;
 
 export const AdresseSchema = z.strictObject({
     plz: z.string().regex(/^\d{5}$/u, { message: 'Die PLZ muss aus 5 Ziffern bestehen' }),

@@ -28,7 +28,7 @@ const gastUpdate = {
     email: 'alexander.nagel@acme.com',
     treuestufe: 4,
     hasNewsletter: false,
-    username: 'anagel',
+    geburtsdatum: '1990-01-02',
 };
 
 const put = async (id: string, headers: Record<string, string>, body: unknown) =>
