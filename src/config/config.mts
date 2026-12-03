@@ -89,8 +89,8 @@ const ConfigSchema = z.object({
         host: z.string().default('keycloak'),
         // oxlint-disable-next-line no-magic-numbers
         port: z.number().int().min(1).max(65535).default(8443),
-        realm: z.string().default('javascript'),
-        clientId: z.string().default('javascript-client'),
+        realm: z.string().default('python'),
+        clientId: z.string().default('python-client'),
         clientSecret: z
             .string()
             .min(lenKeycloakSecret)

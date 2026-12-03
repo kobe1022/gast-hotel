@@ -1,91 +1,94 @@
-# Aufruf:   docker compose up -d
-#           docker compose down        (mit "-v" auch die Volumes loeschen)
-# Vorher die beiden Passwortdateien anlegen, siehe ReadMe.md
+# Aufruf:   docker compose up
+#           docker compose exec postgres bash -c "cp /init/tls/* /var/lib/postgresql/18/data"
+#           docker compose down
 
 # https://github.com/compose-spec/compose-spec/blob/master/schema/compose-spec.json
 
+---
 services:
-  # Einmaliger Lauf: erzeugt beim ersten Start ein selbstsigniertes Zertifikat
-  tls-init:
-    image: postgres:18-trixie
-    entrypoint: [sh, /scripts/create-cert.sh]
-    volumes:
-      - ./init/tls:/scripts:ro
-      # privater Schluessel und Zertifikat, nur fuer den DB-Server
-      - pg_tls:/tls
-      # nur das Zertifikat, fuer die DB-Clients
-      - pg_cert:/cert
-    user: root
-    network_mode: none
-    cap_drop: [ALL]
-    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
-    security_opt: ["no-new-privileges:true"]
-
   postgres:
-    image: postgres:18-trixie
-    depends_on:
-      tls-init:
-        condition: service_completed_successfully
+    # https://github.com/docker-library/postgres/blob/master/19/trixie/Dockerfile
+    image: postgres:19beta4-trixie
     ports:
-      # nur vom eigenen Rechner aus erreichbar
-      - host_ip: 127.0.0.1
-        published: 5432
+      - published: 5432
         target: 5432
+
+    # https://dev.to/danvixent/how-to-setup-postgresql-with-ssl-inside-a-docker-container-5f3
+    # https://gist.github.com/mrw34/c97bb03ea1054afb551886ffc8b63c3b
+    # https://stackoverflow.com/questions/55072221/deploying-postgresql-docker-with-ssl-certificate-and-key-with-volumes
+    # ggf. "-c shared_buffers=64MB" statt 128 MB (default bei PostgreSQL 18)
+    # ggf. "-c timezone='Europe/Berlin'" (default bei PostgreSQL 18)
+    # ggf. "-c max_connections=10" statt 100
+    #command: ["--ssl=on"]
     command:
-      - "--ssl=on"
-      - "--ssl-cert-file=/tls/server.crt"
-      - "--ssl-key-file=/tls/server.key"
-      - "--ssl-min-protocol-version=TLSv1.3"
+      [
+        "--ssl=on",
+        "--ssl-cert-file=/var/lib/postgresql/19/docker/server.crt",
+        "--ssl-key-file=/var/lib/postgresql/19/docker/server.key",
+      ]
+    volumes:
+      # Image:   dhi.io/postgres:VERSION
+      #- pg_data:/var/lib/postgresql/19/data
+      # Image:   postgres:VERSION
+      - pg_data:/var/lib/postgresql/19/docker
+      - pg_tablespace:/tablespace
+      - pg_init:/init:ro
+      # UNIX-Socket .s.PGSQL.5432.lock
+      #- pg_run:/tmp
+    # https://docs.docker.com/compose/how-tos/environment-variables/set-environment-variables
     environment:
       TZ: Europe/Berlin
-      POSTGRES_USER: postgres
-      POSTGRES_DB: gast
-      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      # https://www.postgresql.org/docs/current/libpq-envars.html
+      # default bei PostgreSQL 18
+      #PGTZ: Europe/Berlin
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
       # https://www.postgresql.org/docs/current/auth-pg-hba-conf.html
+      # siehe /var/lib/postgresql/18/data/pg_hba.conf
       POSTGRES_HOST_AUTH_METHOD: scram-sha-256
       POSTGRES_INITDB_ARGS: "--auth-local=scram-sha-256 --auth-host=scram-sha-256"
-      # psql waehrend der Initialisierung (lokaler Socket mit scram-sha-256)
-      PGPASSFILE: /tmp/.pgpass
-    secrets:
-      - postgres_password
-      - gast_password
-    volumes:
-      # ab postgres:18 liegt das Datenverzeichnis unter .../18/docker,
-      # deshalb /var/lib/postgresql und nicht mehr .../postgresql/data mounten
-      - pg_data:/var/lib/postgresql
-      - pg_tls:/tls:ro
-      # Skripte laufen nur beim ersten Start mit leerem Volume
-      - ./init/gast/sql/create-db.sql:/docker-entrypoint-initdb.d/1-create-db.sql:ro
-      - ./init/gast/sql/create-table.sql:/docker-entrypoint-initdb.d/2-create-table.sql:ro
-      - ../../../src/config/postgresql:/sql:ro
-      # CSV-Dateien fuer COPY in src/config/postgresql/copy-csv.sql (Pfad /csv/*.csv)
-      - ./init/gast/csv:/csv:ro
+    secrets: [db_password]
+    networks: [acme-network]
     user: "postgres:postgres"
     hostname: postgres
+    container_name: postgres
+    # https://docs.docker.com/reference/compose-file/services/#cap_drop
+    # https://man7.org/linux/man-pages/man7/capabilities.7.html
+    # https://linux.die.net/man/7/capabilities
     cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
     healthcheck:
-      # mit --host=localhost erst "healthy", wenn die Initialisierung beendet ist
-      test: [CMD, pg_isready, --host=localhost, --dbname=gast, --username=postgres]
+      test: [CMD, pg_isready, --dbname=postgres, --username=postgres]
       interval: 5s
       timeout: 2s
-      retries: 5
-      start_period: 10s
+      retries: 2
+      start_period: 5s
     restart: unless-stopped
+    # https://docs.docker.com/compose/compose-file/deploy
     deploy:
+      # https://docs.docker.com/compose/compose-file/deploy/#resources
       resources:
         limits:
-          cpus: "1"
+          cpus: "0.5"
           memory: 768M
+        reservations:
+          cpus: "0.5"
+          memory: 512M
 
 # /run/secrets/*
 secrets:
-  postgres_password:
+  db_password:
     file: ./password.txt
-  gast_password:
-    file: ./password-gast.txt
 
 volumes:
   pg_data:
-  pg_tls:
-  pg_cert:
+    name: pg_data
+    external: true
+  pg_tablespace:
+    name: pg_tablespace
+    external: true
+  pg_init:
+    name: pg_init
+    external: true
+
+networks:
+  acme-network:
+    name: acme-network

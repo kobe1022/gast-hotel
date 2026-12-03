@@ -1,0 +1,87 @@
+# Gesamtsystem: Appserver, PostgreSQL, Keycloak und Mailserver
+# Aufruf:   docker compose up
+#               ggf. --build
+#           curl -k https://localhost:3000/gast/20
+#           docker compose down
+
+# https://docs.docker.com/reference/compose-file/include
+include:
+  - path: ../backend/compose.yml
+
+services:
+  # Der private Schluessel ist auf dem Rechner meist nur fuer den Besitzer lesbar.
+  # Der Appserver laeuft als Benutzer 65532 und bekommt deshalb eine Kopie.
+  gast-tls-init:
+    image: postgres:19beta4-trixie
+    user: root
+    network_mode: none
+    volumes:
+      - ../../../src/config/tls:/quelle:ro
+      - gast_tls:/tls
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        install -o 65532 -g 65532 -m 0400 /quelle/key.pem /quelle/certificate.crt /tls
+
+  gast:
+    image: gast-hotel:local
+    build:
+      context: ../../..
+    depends_on:
+      gast-tls-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      mail:
+        condition: service_healthy
+    ports:
+      - published: 3000
+        target: 3000
+    volumes:
+      - type: bind
+        source: config.toml
+        target: /app/dist/src/config/config.toml
+        read_only: true
+      # Zertifikat und privater Schluessel fuer HTTPS: nicht im Image und nicht in Git
+      - type: volume
+        source: gast_tls
+        target: /app/dist/src/config/tls
+        read_only: true
+      - type: bind
+        source: ../../../src/config/postgresql/server.crt
+        target: /certs/server.crt
+        read_only: true
+      - type: bind
+        source: ../keycloak/tls/certificate.crt
+        target: /certs/keycloak.crt
+        read_only: true
+    environment:
+      TZ: Europe/Berlin
+      NODE_ENV: production
+      # dem selbstsignierten Zertifikat von Keycloak vertrauen
+      NODE_EXTRA_CA_CERTS: /certs/keycloak.crt
+    # DB_PASSWORD und CLIENT_SECRET, siehe ReadMe.md
+    env_file: .env
+    networks: [acme-network]
+    hostname: gast
+    container_name: gast
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 1G
+
+networks:
+  acme-network:
+    name: acme-network
+
+volumes:
+  gast_tls:

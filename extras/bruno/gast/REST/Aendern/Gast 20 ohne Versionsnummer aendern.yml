@@ -1,7 +1,7 @@
 info:
-  name: Gast 1000 mit alter Versionsnummer aendern
+  name: Gast 20 ohne Versionsnummer aendern
   type: http
-  seq: 2
+  seq: 3
 
 http:
   method: PUT
@@ -9,22 +9,20 @@ http:
   headers:
     - name: Content-Type
       value: application/json
-    - name: If-Match
-      value: '"0"'
   params:
     - name: id
-      value: "1000"
+      value: "20"
       type: path
   body:
     type: json
     data: |-
       {
-        "vorname": "Alexander",
-        "nachname": "Nagel",
-        "email": "alexander.nagel@acme.com",
+        "vorname": "Lena",
+        "nachname": "Becker",
+        "email": "lena.becker@acme.de",
         "treuestufe": 4,
         "hasNewsletter": false,
-        "geburtsdatum": "1990-01-02",
+        "geburtsdatum": "2025-01-02",
         "homepage": "https://acme.com"
       }
   auth: inherit
@@ -33,13 +31,13 @@ runtime:
   assertions:
     - expression: res.status
       operator: eq
-      value: 412
+      value: 428
     - expression: res.headers['content-type']
       operator: eq
       value: application/problem+json
     - expression: res.body.statusCode
       operator: eq
-      value: 412
+      value: 428
 
 settings:
   encodeUrl: true

@@ -1,0 +1,82 @@
+# Datenbank und Appserver fuer GitHub Actions: richtet sich beim Start selbst ein.
+# Auf dem eigenen Rechner wird extras/compose benutzt.
+# Benoetigt die Umgebungsvariablen DB_PASSWORD und DB_ADMIN_PASSWORD.
+
+services:
+  tls-init:
+    image: postgres:19beta4-trixie
+    entrypoint: [sh, /scripts/create-db-cert.sh]
+    volumes:
+      - ./create-db-cert.sh:/scripts/create-db-cert.sh:ro
+      - pg_tls:/tls
+      - pg_cert:/cert
+    user: root
+    network_mode: none
+
+  postgres:
+    image: postgres:19beta4-trixie
+    depends_on:
+      tls-init:
+        condition: service_completed_successfully
+    ports:
+      - host_ip: 127.0.0.1
+        published: 5432
+        target: 5432
+    command:
+      - "--ssl=on"
+      - "--ssl-cert-file=/tls/server.crt"
+      - "--ssl-key-file=/tls/server.key"
+    environment:
+      POSTGRES_DB: gast
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD}
+      GAST_PASSWORD: ${DB_PASSWORD}
+      PGPASSWORD: ${DB_ADMIN_PASSWORD}
+    volumes:
+      - pg_tls:/tls:ro
+      - ./create-db.sql:/docker-entrypoint-initdb.d/1-create-db.sql:ro
+      - ./create-table.sql:/docker-entrypoint-initdb.d/2-create-table.sql:ro
+      - ../../src/config/postgresql:/sql:ro
+      - ../../extras/compose/postgres/init/gast/csv:/init/gast/csv:ro
+    healthcheck:
+      test: [CMD, pg_isready, --host=localhost, --dbname=gast, --username=postgres]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+      start_period: 10s
+
+  app-tls-init:
+    image: postgres:19beta4-trixie
+    entrypoint: [sh, /scripts/create-app-cert.sh]
+    volumes:
+      - ./create-app-cert.sh:/scripts/create-app-cert.sh:ro
+      - app_tls:/tls
+    user: root
+    network_mode: none
+
+  gast:
+    image: gast-hotel:local
+    depends_on:
+      app-tls-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    ports:
+      - host_ip: 127.0.0.1
+        published: 3000
+        target: 3000
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+      # Platzhalter: Keycloak laeuft in der CI nicht
+      CLIENT_SECRET: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    volumes:
+      - ./config.toml:/app/dist/src/config/config.toml:ro
+      - app_tls:/app/dist/src/config/tls:ro
+      - pg_cert:/certs:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+
+volumes:
+  pg_tls:
+  pg_cert:
+  app_tls:

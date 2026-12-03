@@ -15,7 +15,7 @@ http:
       {
         "vorname": "Anna",
         "nachname": "Neumann",
-        "email": "alexander.nagel@acme.com",
+        "email": "lena.becker@acme.de",
         "treuestufe": 2,
         "hasNewsletter": true,
         "geburtsdatum": "1992-03-15",
@@ -53,7 +53,7 @@ runtime:
       value: 422
     - expression: res.body.detail
       operator: contains
-      value: alexander.nagel@acme.com
+      value: lena.becker@acme.de
 
 settings:
   encodeUrl: true

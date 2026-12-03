@@ -1,7 +1,7 @@
 info:
-  name: Gast 1000 aendern
+  name: Gast 20 mit ungueltigen Daten aendern
   type: http
-  seq: 1
+  seq: 4
 
 http:
   method: PUT
@@ -10,21 +10,21 @@ http:
     - name: Content-Type
       value: application/json
     - name: If-Match
-      value: '"0"'
+      value: '"1"'
   params:
     - name: id
-      value: "1000"
+      value: "20"
       type: path
   body:
     type: json
     data: |-
       {
-        "vorname": "Alexander",
-        "nachname": "Nagel",
-        "email": "alexander.nagel@acme.com",
+        "vorname": "Lena",
+        "nachname": "Becker",
+        "email": "keine-email",
         "treuestufe": 4,
         "hasNewsletter": false,
-        "geburtsdatum": "1990-01-02",
+        "geburtsdatum": "2025-01-02",
         "homepage": "https://acme.com"
       }
   auth: inherit
@@ -33,10 +33,15 @@ runtime:
   assertions:
     - expression: res.status
       operator: eq
-      value: 204
-    - expression: res.headers.etag
-      operator: matches
-      value: ^(W\/)?"1"$
+      value: 422
+    - expression: res.headers['content-type']
+      operator: eq
+      value: application/problem+json
+    - expression: res.body.statusCode
+      operator: eq
+      value: 422
+    - expression: res.body.detail
+      operator: isNotEmpty
 
 settings:
   encodeUrl: true

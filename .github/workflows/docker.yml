@@ -1,11 +1,67 @@
-# Platzhalter: wird mit dem Meilenstein "Docker" ausgebaut (Image bauen).
+# Image bauen, das Gesamtsystem damit starten und das Image auf Luecken pruefen.
+# Docker Scout braucht eine Anmeldung bei Docker Hub: im Repository unter
+# Settings > Secrets and variables > Actions die Secrets DOCKERHUB_USERNAME und
+# DOCKERHUB_TOKEN (Access Token) anlegen.
 name: Docker
 
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  platzhalter:
+  image:
     runs-on: ubuntu-latest
+    env:
+      SCOUT_MOEGLICH: ${{ secrets.DOCKERHUB_TOKEN != '' }}
+
     steps:
-      - run: echo "Docker-Build folgt"
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Image bauen
+        uses: docker/bake-action@v6
+        with:
+          source: .
+          load: true
+
+      # Keycloak braucht eine Anmeldung bei dhi.io und laeuft hier nicht
+      - name: Image mit Datenbank starten und pruefen
+        run: |
+          export DB_PASSWORD=$(openssl rand -hex 16)
+          export DB_ADMIN_PASSWORD=$(openssl rand -hex 16)
+          docker compose -f .github/ci/compose.yml up --no-build --detach --wait
+          curl --insecure --fail --silent https://localhost:3000/admin/health/readiness
+          curl --insecure --fail --silent https://localhost:3000/gast/20
+
+      - name: Logs bei Fehlern
+        if: failure()
+        env:
+          DB_PASSWORD: unbekannt
+          DB_ADMIN_PASSWORD: unbekannt
+        run: docker compose -f .github/ci/compose.yml logs --tail 100
+
+      - name: Anmelden bei Docker Hub
+        if: env.SCOUT_MOEGLICH == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Luecken mit Docker Scout suchen
+        if: env.SCOUT_MOEGLICH == 'true'
+        uses: docker/scout-action@v1
+        with:
+          command: cves
+          image: local://gast-hotel:local
+          only-severities: critical,high
+          exit-code: true
+
+      - name: Hinweis ohne Anmeldung
+        if: env.SCOUT_MOEGLICH != 'true'
+        run: echo "::warning::Docker Scout uebersprungen, die Secrets fuer Docker Hub fehlen"

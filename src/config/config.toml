@@ -27,9 +27,9 @@ populate = true
 #https = true
 host = "localhost"
 port = 8843
-#realm = "javascript"
+#realm = "python"
 # siehe Keycloak Menuepunkt "Clients" > Tab "Clients list" > Spalte "Client ID"
-#clientId = "javascript-client"
+#clientId = "python-client"
 #clientSecret = <CLIENT_SECRET in .env>
 #audience = ["account"]
 

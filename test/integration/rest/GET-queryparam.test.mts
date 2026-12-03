@@ -1,10 +1,11 @@
 import { describe, test } from 'vitest';
 import { client } from './client.mts';
-import { gastIdVorhanden } from '../constants.mts';
 
-const gesamtAnzahlGaeste = 3;
+const gesamtAnzahlGaeste = 7;
+const seitengroesse = 5;
+const idFischer = 50;
 const mindestTreuestufe = 2;
-const anzahlGaesteAbMindestTreuestufe = 2;
+const anzahlGaesteAbMindestTreuestufe = 6;
 
 // oxlint-disable-next-line max-lines-per-function
 describe('GET /gast', () => {
@@ -15,27 +16,27 @@ describe('GET /gast', () => {
         // then
         expect(status).toBe(200);
         expect(data.page.totalElements).toBe(gesamtAnzahlGaeste);
-        expect(data.content).toHaveLength(gesamtAnzahlGaeste);
+        expect(data.content).toHaveLength(seitengroesse);
     });
 
     test.concurrent('Suche nach Nachname: Teilstring, case-insensitive', async ({ expect }) => {
         // when
-        const { data, status } = await client.get('/gast', { params: { nachname: 'nagel' } });
+        const { data, status } = await client.get('/gast', { params: { nachname: 'fischer' } });
 
         // then
         expect(status).toBe(200);
         expect(data.content).toHaveLength(1);
-        expect(data.content[0].id).toBe(gastIdVorhanden);
+        expect(data.content[0].id).toBe(idFischer);
     });
 
     test.concurrent('Suche nach Ort: Teilstring der Adresse', async ({ expect }) => {
         // when
-        const { data, status } = await client.get('/gast', { params: { ort: 'Karl' } });
+        const { data, status } = await client.get('/gast', { params: { ort: 'Augs' } });
 
         // then
         expect(status).toBe(200);
         expect(data.content).toHaveLength(1);
-        expect(data.content[0].adresse.ort).toBe('Karlsruhe');
+        expect(data.content[0].adresse.ort).toBe('Augsburg');
     });
 
     test.concurrent('Suche nach Mindest-Treuestufe', async ({ expect }) => {
@@ -46,7 +47,7 @@ describe('GET /gast', () => {
 
         // then
         expect(status).toBe(200);
-        expect(data.content).toHaveLength(anzahlGaesteAbMindestTreuestufe);
+        expect(data.page.totalElements).toBe(anzahlGaesteAbMindestTreuestufe);
     });
 
     test.concurrent('Suche ohne Treffer', async ({ expect }) => {
@@ -75,7 +76,7 @@ describe('GET /gast', () => {
 
     test.concurrent('Seite jenseits der letzten Seite', async ({ expect }) => {
         // when
-        const { status } = await client.get('/gast', { params: { page: 2, size: 5 } });
+        const { status } = await client.get('/gast', { params: { page: 3, size: 5 } });
 
         // then
         expect(status).toBe(404);

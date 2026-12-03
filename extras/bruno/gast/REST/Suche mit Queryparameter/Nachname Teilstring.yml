@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{restUrl}}?nachname=ag"
+  url: "{{restUrl}}?nachname=isch"
   headers:
     - name: Accept
       value: application/json
@@ -16,7 +16,7 @@ runtime:
     - type: tests
       code: |-
         test('Nachname enthält den Teilstring', () => {
-          res.getBody().content.forEach(gast => expect(gast.nachname.toLowerCase()).to.include('ag'));
+          res.getBody().content.forEach(gast => expect(gast.nachname.toLowerCase()).to.include('isch'));
         });
   assertions:
     - expression: res.status

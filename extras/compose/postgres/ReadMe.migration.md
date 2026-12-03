@@ -21,7 +21,7 @@ weil die Testdaten mit diesem Skript neu geladen werden.
     pnpm exec drizzle-kit migrate
 ```
 
-Ein mit `docker compose up` angelegter Stand enthaelt das Schema bereits. Zum
+Die eingerichtete Datenbank enthaelt das Schema bereits. Zum
 Ausprobieren wird es vorher geloescht:
 
 ```shell

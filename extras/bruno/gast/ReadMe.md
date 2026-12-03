@@ -33,8 +33,8 @@ Aufgaben hinzu.
 
 ## Reihenfolge und Testdaten
 
-Die Aufrufe in `REST/Aendern` und `REST/Loeschen` verändern die Daten: Nach `Gast 1000
-aendern` hat der Gast die Version 1, nach `Gast 1002 loeschen` gibt es diesen Gast nicht
+Die Aufrufe in `REST/Aendern` und `REST/Loeschen` verändern die Daten: Nach `Gast 20
+aendern` hat der Gast die Version 1, nach `Gast 70 loeschen` gibt es diesen Gast nicht
 mehr. Vor einem weiteren Durchlauf deshalb `Dev/DB neu laden` aufrufen. Bei einem
 Durchlauf der ganzen Collection geschieht das am Ende automatisch. Der Server muss dafür
 mit `NODE_ENV=development` laufen und `populate = true` im Abschnitt `[db]` von

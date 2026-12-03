@@ -19,8 +19,8 @@ dependency-check-report.html
 extras/compose/gast/.env
 extras/compose/keycloak/tls/key.pem
 extras/compose/postgres/password.txt
-extras/compose/postgres/password-gast.txt
-extras/compose/postgres/init/tls/server.key
+# Zertifikat und Schluessel der Datenbank
+extras/compose/postgres/init/tls/
 # wird aus dem Volume kopiert und gilt nur fuer die eigene Datenbank
 src/config/postgresql/server.crt
 src/config/tls/key.pem

@@ -1,4 +1,8 @@
-id,version,vorname,nachname,email,treuestufe,has_newsletter,geburtsdatum,homepage,username,erzeugt,aktualisiert
-1000,0,Alexander,Nagel,alexander.nagel@acme.com,3,true,1990-01-02,https://acme.com,anagel,2026-01-01 10:00:00,2026-01-01 10:00:00
-1001,0,Christine,Weiss,christine.weiss@acme.com,1,false,1985-05-20,https://acme.com,cweiss,2026-01-02 11:00:00,2026-01-02 11:00:00
-1002,0,Simon,Albers,simon.albers@acme.com,2,true,1978-11-11,https://acme.com,salbers,2026-01-03 09:30:00,2026-01-03 09:30:00
+id;version;vorname;nachname;email;treuestufe;has_newsletter;geburtsdatum;homepage;username;erzeugt;aktualisiert
+1;0;Admin;Admin;admin@acme.com;1;true;2025-01-01;https://www.acme.com;admin;2025-01-01 00:00:00;2025-01-01 00:00:00
+20;0;Lena;Becker;lena.becker@acme.de;2;true;2025-01-02;https://www.acme.de;lbecker;2025-01-02 00:00:00;2025-01-02 00:00:00
+30;0;Jonas;Becker;jonas.becker@acme.edu;3;true;2025-01-03;https://www.acme.edu;jbecker;2025-01-03 00:00:00;2025-01-03 00:00:00
+40;0;Mia;Becker;mia.becker@acme.ch;4;true;2025-01-04;https://www.acme.ch;mbecker;2025-01-04 00:00:00;2025-01-04 00:00:00
+50;0;Noah;Fischer;noah.fischer@acme.uk;5;true;2025-01-05;https://www.acme.uk;nfischer;2025-01-05 00:00:00;2025-01-05 00:00:00
+60;0;Emma;Wagner;emma.wagner@acme.jp;6;true;2025-01-06;https://www.acme.jp;ewagner;2025-01-06 00:00:00;2025-01-06 00:00:00
+70;0;Paul;Hoffmann;paul.hoffmann@acme.cn;7;true;2025-01-07;https://www.acme.cn;phoffmann;2025-01-07 00:00:00;2025-01-07 00:00:00

@@ -19,12 +19,12 @@ http:
     type: json
     data: |-
       {
-        "vorname": "Alexander",
-        "nachname": "Nagel",
-        "email": "alexander.nagel@acme.com",
+        "vorname": "Lena",
+        "nachname": "Becker",
+        "email": "lena.becker@acme.de",
         "treuestufe": 4,
         "hasNewsletter": false,
-        "geburtsdatum": "1990-01-02",
+        "geburtsdatum": "2025-01-02",
         "homepage": "https://acme.com"
       }
   auth: inherit

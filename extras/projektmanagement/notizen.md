@@ -2,6 +2,36 @@
 
 Notizen und Entscheidungen zum Projekt. Neue Einträge oben ergänzen, jeweils mit Datum.
 
+## Verlauf
+
+### 03.12.2026
+
+- PostgreSQL und Keycloak so wie im Projekt `hotel`, mit denselben Docker-Volumes
+  und Testdaten. Private Schluessel und Passwoerter liegen nicht im Repo.
+- Rollen in Keycloak: `admin` und `gast`.
+- Validierung an das Python-Projekt angeglichen (u.a. Treuestufe 1 bis 9,
+  Nachname-Muster, Benutzername nur beim Neuanlegen).
+- Laufzeit-Image: distroless statt `dhi.io`, weil dafuer keine Anmeldung noetig ist.
+- Dependency Check: keine Funde, Bewertung in `extras/doc/dependency-check.md`.
+
+### 02.12.2026
+
+- REST-Schnittstelle mit Suche, Neuanlegen, Aendern und Loeschen, Fehler als
+  Problem Details.
+- Bruno-Collection, Integrationstests, CI und erstes Dockerfile.
+
+### 01.12.2026
+
+- Server mit TLS, Logging, Middleware, PostgreSQL mit Docker Compose und Drizzle.
+
+### 30.11.2026
+
+- Entwicklungsumgebung, ER-Diagramm, Use Cases und Projektorganisation.
+
+### 25.11.2026
+
+- Projektstruktur angelegt.
+
 ## Entscheidungen
 
 - **Technik:** TypeScript mit Node.js als Laufzeit, Hono für die REST-Schnittstelle,
@@ -24,10 +54,9 @@ Notizen und Entscheidungen zum Projekt. Neue Einträge oben ergänzen, jeweils m
 
 ## Offene Fragen
 
-- Welche Rollen gibt es in Keycloak (ADMIN, USER, GAST)?
-- Welche Lizenz bekommt das Projekt?
+- Secrets fuer Docker Hub (Docker Scout) und den NVD API Key im Repository anlegen.
 
 ## Werkzeuge und Versionen
 
 - Node.js, pnpm, Docker, k6 und VS Code sind installiert (Versionen siehe `ReadMe.md`).
-- Bruno wird als Anwendung benutzt, das Kommandozeilenwerkzeug `bru` ist nicht installiert.
+- Bruno wird als Anwendung benutzt, ohne Oberflaeche mit `pnpm dlx @usebruno/cli`.

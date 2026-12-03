@@ -3,9 +3,9 @@ import { randomUUID } from 'node:crypto';
 export const baseURL = 'https://localhost:3000';
 
 // Testdaten aus extras/compose/postgres/init/gast/csv, siehe src/config/dev/db-populate.mts
-export const gastIdVorhanden = 1000;
+export const gastIdVorhanden = 20;
 export const gastIdNichtVorhanden = 999_999;
-export const emailVorhanden = 'alexander.nagel@acme.com';
+export const emailVorhanden = 'lena.becker@acme.de';
 
 // Eindeutige Testdaten fuer Schreib-Tests (POST/PUT), damit wiederholte Laeufe
 // ohne Server-Neustart nicht an der Unique-Constraint auf "email" scheitern.

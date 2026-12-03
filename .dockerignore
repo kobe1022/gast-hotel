@@ -10,7 +10,10 @@ node_modules
 !.env.example
 src/config/tls/key.pem
 src/config/tls/certificate.crt
+src/config/postgresql/server.crt
+# aus "extras" wird nur die Konfiguration fuer den Container gebraucht
 extras
+!extras/compose/gast/config.toml
 
 # Nicht fuer das Image benoetigt
 .git

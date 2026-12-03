@@ -1,12 +1,12 @@
 -- Pfade beziehen sich auf das Dateisystem des DB-Servers (Postgres-Container),
--- siehe Mount von extras/compose/postgres/init/gast/csv nach /csv in compose.yml
+-- siehe Volume "pg_init" in extras/compose/postgres/compose.yml
 
 COPY gast.gast (id, version, vorname, nachname, email, treuestufe, has_newsletter, geburtsdatum, homepage, username, erzeugt, aktualisiert)
-    FROM '/csv/gast.csv' (FORMAT csv, HEADER true);
+    FROM '/init/gast/csv/gast.csv' (FORMAT csv, QUOTE '"', DELIMITER ';', HEADER true);
 COPY gast.adresse (id, plz, ort, gast_id)
-    FROM '/csv/adresse.csv' (FORMAT csv, HEADER true);
+    FROM '/init/gast/csv/adresse.csv' (FORMAT csv, QUOTE '"', DELIMITER ';', HEADER true);
 COPY gast.buchung (id, betrag, waehrung, zimmerkategorie, verpflegung, zahlungsart, anreise, abreise, anzahl_gaeste, gast_id)
-    FROM '/csv/buchung.csv' (FORMAT csv, HEADER true);
+    FROM '/init/gast/csv/buchung.csv' (FORMAT csv, QUOTE '"', DELIMITER ';', HEADER true);
 
 -- GENERATED ALWAYS: COPY erlaubt explizite ids, die Identity-Sequenz bleibt aber
 -- stehen. Ohne Reset kollidieren spaetere INSERTs mit den Werten aus den CSVs.

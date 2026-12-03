@@ -27,6 +27,7 @@ services:
       MP_DATABASE: /data/database.db
       # default: 500
       MP_MAX_MESSAGES: 50
+    networks: [acme-network]
     hostname: mail
     container_name: mail
     cap_drop: [ALL]
@@ -50,3 +51,7 @@ services:
 
 volumes:
   mailpit:
+
+networks:
+  acme-network:
+    name: acme-network

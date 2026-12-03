@@ -1,5 +1,5 @@
 info:
-  name: Vorhandene ID 1000
+  name: Vorhandene ID 20
   type: http
   seq: 1
 
@@ -11,7 +11,7 @@ http:
       value: application/json
   params:
     - name: id
-      value: "1000"
+      value: "20"
       type: path
   auth: inherit
 
@@ -28,7 +28,7 @@ runtime:
       value: ^(W\/)?"0"$
     - expression: res.body.id
       operator: eq
-      value: 1000
+      value: 20
     - expression: res.body.adresse.ort
       operator: isString
     - expression: res.body.buchungen

@@ -1,0 +1,7 @@
+# Die Server, die der Appserver braucht: PostgreSQL, Keycloak und Mailserver.
+# Aufruf:   docker compose up
+
+include:
+  - path: ../postgres/compose.yml
+  - path: ../keycloak/compose.yml
+  - path: ../mailpit/compose.yml

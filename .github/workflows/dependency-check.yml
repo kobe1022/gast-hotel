@@ -1,11 +1,84 @@
-# Platzhalter: wird mit dem Meilenstein "Codeanalyse und Sicherheit" ausgebaut.
+# pnpm audit und OWASP Dependency Check.
+# Ohne API Key dauert das Laden der NVD-Daten mehrere Stunden. Deshalb laeuft OWASP
+# nur, wenn im Repository das Secret NVD_API_KEY angelegt ist.
 name: Dependency Check
 
 on:
   workflow_dispatch:
+  schedule:
+    # montags um 04:00 UTC
+    - cron: "0 4 * * 1"
+
+permissions:
+  contents: read
 
 jobs:
-  platzhalter:
+  audit:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "OWASP Dependency Check folgt"
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: package.json
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit
+
+  owasp:
+    runs-on: ubuntu-latest
+    env:
+      NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+
+    steps:
+      - name: Hinweis ohne API Key
+        if: env.NVD_API_KEY == ''
+        run: echo "::warning::OWASP Dependency Check uebersprungen, das Secret NVD_API_KEY fehlt"
+
+      - uses: actions/checkout@v5
+        if: env.NVD_API_KEY != ''
+
+      - uses: pnpm/action-setup@v4
+        if: env.NVD_API_KEY != ''
+
+      - uses: actions/setup-node@v5
+        if: env.NVD_API_KEY != ''
+        with:
+          node-version-file: package.json
+          cache: pnpm
+
+      - run: pnpm install --prod --frozen-lockfile
+        if: env.NVD_API_KEY != ''
+
+      - name: NVD-Daten zwischenspeichern
+        if: env.NVD_API_KEY != ''
+        uses: actions/cache@v4
+        with:
+          path: ~/dependency-check-data
+          key: dependency-check-data-${{ github.run_id }}
+          restore-keys: dependency-check-data-
+
+      - name: OWASP Dependency Check
+        if: env.NVD_API_KEY != ''
+        run: |
+          mkdir -p ~/dependency-check-data report
+          chmod -R 777 ~/dependency-check-data report
+          docker run --rm \
+            --volume "$PWD:/src:ro" \
+            --volume "$PWD/report:/report" \
+            --volume "$HOME/dependency-check-data:/usr/share/dependency-check/data" \
+            owasp/dependency-check:13.0.0 \
+            --project gast-hotel --scan /src --out /report \
+            --suppression /src/scripts/dependency-check-suppression.xml \
+            --nvdApiKey "$NVD_API_KEY" \
+            --disablePnpmAudit --disableYarnAudit --disableAssembly --disableOssIndex \
+            --failOnCVSS 7
+
+      - uses: actions/upload-artifact@v4
+        if: always() && env.NVD_API_KEY != ''
+        with:
+          name: dependency-check-report
+          path: report/

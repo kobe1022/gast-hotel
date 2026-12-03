@@ -78,11 +78,13 @@ console.log(`options=${options.replace(/--nvdApiKey \S+/u, '--nvdApiKey ***')}`)
 console.log('');
 
 // https://nodejs.org/api/child_process.html#spawning-bat-and-cmd-files-on-windows
+// Die Ausgabe ist laenger als der Standardpuffer von 1 MB
+const maxBuffer = 52_428_800;
 // oxlint-disable-next-line promise/prefer-await-to-callbacks
-exec(`"${script}" ${options}`, (err, stdout) => {
+exec(`"${script}" ${options}`, { maxBuffer }, (err, stdout) => {
+    console.log(stdout);
     if (err) {
         console.error(err);
-        return;
+        process.exitCode = 1;
     }
-    console.log(stdout);
 });

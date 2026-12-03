@@ -36,7 +36,7 @@ jobs:
     needs: build-and-test
     runs-on: ubuntu-latest
     env:
-      COMPOSE_FILE: extras/compose/postgres/compose.yml
+      COMPOSE_FILE: .github/ci/compose.yml
 
     steps:
       - uses: actions/checkout@v5
@@ -58,8 +58,8 @@ jobs:
           db_admin_password=$(openssl rand -hex 16)
           sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=$db_password/" .env
           sed -i "s/^DB_ADMIN_PASSWORD=.*/DB_ADMIN_PASSWORD=$db_admin_password/" .env
-          echo "$db_password" > extras/compose/postgres/password-gast.txt
-          echo "$db_admin_password" > extras/compose/postgres/password.txt
+          echo "DB_PASSWORD=$db_password" >> "$GITHUB_ENV"
+          echo "DB_ADMIN_PASSWORD=$db_admin_password" >> "$GITHUB_ENV"
           mkdir -p src/config/tls
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost \
             -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" \
@@ -67,7 +67,7 @@ jobs:
 
       - name: Datenbank starten
         run: |
-          docker compose up -d --wait
+          docker compose up -d --wait postgres
           docker compose cp postgres:/tls/server.crt src/config/postgresql/server.crt
 
       - run: pnpm run tsc

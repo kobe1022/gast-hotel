@@ -1,0 +1,28 @@
+# Konfiguration fuer den Appserver im Container. Passwoerter stehen nicht hier,
+# sondern kommen als Docker Secrets (siehe compose.yml).
+
+[server]
+# Bruno und Angular HttpClient koennen nur HTTP 1.1
+allowHTTP1 = true
+
+[db]
+host = "postgres"
+# Zertifikat der Datenbank aus dem Volume "pg_cert"
+cert = "/certs/server.crt"
+poolMax = 5
+poolIdleTimeoutMillis = 30000
+poolConnectionTimeoutMillis = 5000
+# die Testdaten werden beim ersten Start der Datenbank angelegt
+populate = false
+
+[keycloak]
+host = "keycloak"
+port = 8443
+
+[mail]
+host = "mail"
+port = 1025
+
+[log]
+dir = "/tmp"
+level = "info"

@@ -1,19 +1,14 @@
 info:
-  name: Vorhandene ID 1000 mit If-None-Match
+  name: Gast 70 loeschen
   type: http
-  seq: 2
+  seq: 1
 
 http:
-  method: GET
+  method: DELETE
   url: "{{restUrl}}/:id"
-  headers:
-    - name: Accept
-      value: application/json
-    - name: If-None-Match
-      value: '"0"'
   params:
     - name: id
-      value: "1000"
+      value: "70"
       type: path
   auth: inherit
 
@@ -21,9 +16,7 @@ runtime:
   assertions:
     - expression: res.status
       operator: eq
-      value: 304
-    - expression: res.body
-      operator: isEmpty
+      value: 204
 
 settings:
   encodeUrl: true

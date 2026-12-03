@@ -1,7 +1,7 @@
 info:
-  name: Geloeschter Gast 1002 ist nicht mehr abrufbar
+  name: Vorhandene ID 20 mit If-None-Match
   type: http
-  seq: 3
+  seq: 2
 
 http:
   method: GET
@@ -9,9 +9,11 @@ http:
   headers:
     - name: Accept
       value: application/json
+    - name: If-None-Match
+      value: '"0"'
   params:
     - name: id
-      value: "1002"
+      value: "20"
       type: path
   auth: inherit
 
@@ -19,10 +21,9 @@ runtime:
   assertions:
     - expression: res.status
       operator: eq
-      value: 404
-    - expression: res.headers['content-type']
-      operator: eq
-      value: application/problem+json
+      value: 304
+    - expression: res.body
+      operator: isEmpty
 
 settings:
   encodeUrl: true

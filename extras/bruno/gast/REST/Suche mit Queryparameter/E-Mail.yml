@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{restUrl}}?email=alexander.nagel@acme.com"
+  url: "{{restUrl}}?email=lena.becker@acme.de"
   headers:
     - name: Accept
       value: application/json
@@ -25,7 +25,7 @@ runtime:
       operator: isNotEmpty
     - expression: res.body.content[0].id
       operator: eq
-      value: 1000
+      value: 20
 
 settings:
   encodeUrl: true

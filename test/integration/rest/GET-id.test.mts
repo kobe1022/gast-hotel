@@ -10,8 +10,8 @@ describe('GET /gast/:id', () => {
         // then
         expect(status).toBe(200);
         expect(data.id).toBe(gastIdVorhanden);
-        expect(data.nachname).toBe('Nagel');
-        expect(data.adresse?.ort).toBe('Karlsruhe');
+        expect(data.nachname).toBe('Becker');
+        expect(data.adresse?.ort).toBe('Augsburg');
         expect(Array.isArray(data.buchungen)).toBe(true);
         expect(data.buchungen.length).toBeGreaterThan(0);
     });

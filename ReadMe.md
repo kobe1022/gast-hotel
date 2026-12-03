@@ -95,7 +95,18 @@ Jeder erzeugt sie einmalig selbst, hier als selbst-signiertes Zertifikat für `l
 openssl req -x509 -newkey rsa:4096 -nodes -keyout src/config/tls/key.pem -out src/config/tls/certificate.crt -days 825 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 ```
 
-Danach `.env` anlegen (siehe oben), übersetzen und starten:
+Datenbank und Keycloak laufen dabei im Container, eingerichtet wie im Projekt `hotel`
+(siehe `extras/compose/postgres/ReadMe.md` und `extras/compose/keycloak/ReadMe.md`). Einmalig
+wird das Zertifikat der Datenbank kopiert:
+
+```shell
+cd extras/compose/backend
+docker compose up -d
+docker compose cp postgres:/var/lib/postgresql/19/docker/server.crt ../../../src/config/postgresql/server.crt
+```
+
+Danach `.env` anlegen (siehe oben, `DB_PASSWORD` und `DB_ADMIN_PASSWORD` wie in den
+Passwortdateien), übersetzen und starten:
 
 ```shell
 pnpm tsc
@@ -232,3 +243,24 @@ Mit `--noupdate` werden die vorhandenen NVD-Daten ohne Aktualisierung benutzt. D
 einige Minuten. Funde, die ein Fehlalarm sind, werden mit Begründung in
 `scripts\dependency-check-suppression.xml` eingetragen; aktuell gibt es keine. Der
 `pnpm`-Analyzer des Werkzeugs ist abgeschaltet, weil `pnpm audit` separat läuft (siehe oben).
+Die Bewertung des letzten Laufs steht in `extras/doc/dependency-check.md`. Der Workflow
+`.github/workflows/dependency-check.yml` wiederholt die Prüfung wöchentlich.
+
+## Docker
+
+Das gesamte System (Appserver, PostgreSQL, Keycloak, Mailserver) startet mit `docker compose up`
+in `extras/compose/gast`, siehe dort `ReadMe.md`. Das Image allein wird mit
+`docker buildx bake` gebaut.
+
+Fuer die Entwicklung auf dem eigenen Rechner nur die Datenbank starten und ihr
+Zertifikat kopieren, siehe `extras/compose/postgres/ReadMe.md`.
+
+Das Image wird auf Luecken geprueft mit:
+
+```shell
+docker scout cves gast-hotel:local
+```
+
+Der Workflow `.github/workflows/docker.yml` baut das Image, startet damit das
+Gesamtsystem und ruft Docker Scout auf, sobald die Secrets `DOCKERHUB_USERNAME` und
+`DOCKERHUB_TOKEN` im Repository angelegt sind.
