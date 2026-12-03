@@ -1,35 +1,30 @@
 import { describe, test } from 'vitest';
-import { randomEmail, randomUsername } from '../constants.mts';
 import { client } from './client.mts';
+import { neuerGast } from './neuer-gast.mts';
 
-const gueltigerGast = (prefix: string) => {
-    return {
-        vorname: 'Integrationstest',
-        nachname: 'Delete',
-        email: randomEmail(prefix),
-        treuestufe: 1,
-        hasNewsletter: false,
-        username: randomUsername(prefix),
-        adresse: { plz: '76133', ort: 'Karlsruhe' },
-    };
-};
+const NO_CONTENT = 204;
+const NOT_FOUND = 404;
 
 describe('DELETE /gast/:id', () => {
     test('Vorhandener Gast wird geloescht', async ({ expect }) => {
         // given
-        const { headers } = await client.post('/gast', gueltigerGast('itdel1'));
+        const { headers } = await client.post('/gast', neuerGast('itdel1'));
         const location = headers['location'] as string;
 
         // when
         const { status } = await client.delete(location);
 
         // then
-        expect(status).toBe(204);
+        expect(status).toBe(NO_CONTENT);
+
+        const danach = await client.get(location);
+
+        expect(danach.status).toBe(NOT_FOUND);
     });
 
-    test.concurrent('Erneutes Loeschen ist idempotent', async ({ expect }) => {
+    test('Erneutes Loeschen ist idempotent', async ({ expect }) => {
         // given
-        const { headers } = await client.post('/gast', gueltigerGast('itdel2'));
+        const { headers } = await client.post('/gast', neuerGast('itdel2'));
         const location = headers['location'] as string;
         await client.delete(location);
 
@@ -37,14 +32,14 @@ describe('DELETE /gast/:id', () => {
         const { status } = await client.delete(location);
 
         // then
-        expect(status).toBe(204);
+        expect(status).toBe(NO_CONTENT);
     });
 
-    test.concurrent('Ungueltige ID liefert ebenfalls 204', async ({ expect }) => {
+    test('Ungueltige ID liefert ebenfalls 204', async ({ expect }) => {
         // when
         const { status } = await client.delete('/gast/abc');
 
         // then
-        expect(status).toBe(204);
+        expect(status).toBe(NO_CONTENT);
     });
 });

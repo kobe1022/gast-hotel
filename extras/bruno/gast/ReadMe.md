@@ -26,6 +26,7 @@ Certificate_ eingetragen werden.
 | `REST/Neuanlegen`          | POST: 201 mit Location-Header, 422 bei ungültigen Daten, 400     |
 | `REST/Aendern`             | PUT mit If-Match: 204, 412 (alte Version), 428 (ohne If-Match), 422 |
 | `REST/Loeschen`            | DELETE: immer 204                                                |
+| `Dev`                      | Testdaten neu laden                                              |
 
 Die Aufrufe zu Token, Keycloak, GraphQL und Prometheus kommen mit den jeweiligen
 Aufgaben hinzu.
@@ -34,7 +35,17 @@ Aufgaben hinzu.
 
 Die Aufrufe in `REST/Aendern` und `REST/Loeschen` verändern die Daten: Nach `Gast 1000
 aendern` hat der Gast die Version 1, nach `Gast 1002 loeschen` gibt es diesen Gast nicht
-mehr. Für einen weiteren Durchlauf die Testdaten neu laden, indem der Server mit
-`populate = true` im Abschnitt `[db]` von `src/config/config.toml` neu gestartet wird.
+mehr. Vor einem weiteren Durchlauf deshalb `Dev/DB neu laden` aufrufen. Bei einem
+Durchlauf der ganzen Collection geschieht das am Ende automatisch. Der Server muss dafür
+mit `NODE_ENV=development` laufen und `populate = true` im Abschnitt `[db]` von
+`src/config/config.toml` haben.
+
+Ohne Oberfläche läuft die Collection so:
+
+```shell
+    cd extras/bruno/gast
+    pnpm dlx @usebruno/cli run -r --env gast --insecure
+```
+
 Bei `Neuer Gast` erzeugt Bruno mit `{{$randomEmail}}` bei jedem Aufruf eine neue
 E-Mail-Adresse.

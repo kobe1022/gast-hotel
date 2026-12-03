@@ -65,6 +65,14 @@ describe('GET /gast', () => {
         expect(status).toBe(404);
     });
 
+    test.concurrent('Ungueltiger Wert eines Suchparameters', async ({ expect }) => {
+        // when
+        const { status } = await client.get('/gast', { params: { treuestufe: 'abc' } });
+
+        // then
+        expect(status).toBe(404);
+    });
+
     test.concurrent('Seite jenseits der letzten Seite', async ({ expect }) => {
         // when
         const { status } = await client.get('/gast', { params: { page: 2, size: 5 } });

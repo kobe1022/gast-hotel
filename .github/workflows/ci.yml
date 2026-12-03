@@ -2,8 +2,10 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   build-and-test:
@@ -28,10 +30,56 @@ jobs:
       # aus .env.example (DB/Keycloak werden in den Unit-Tests gemockt, die
       # Config-Validierung (Zod) braucht aber einen Wert mit passender Laenge).
       - run: cp .env.example .env
-      - run: pnpm test --project unit
+      - run: pnpm test
 
-      # Integrationstests brauchen einen laufenden Server (TLS-Zertifikat, .env)
-      # und eine Postgres-DB mit den Seed-Daten aus extras/compose/postgres. Das
-      # folgt in einem eigenen Schritt, sobald Server und DB im CI-Job
-      # provisioniert werden koennen.
-      # - run: pnpm test --project integration
+  integration:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: extras/compose/postgres/compose.yml
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: package.json
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Passwoerter und Zertifikat gelten nur fuer diesen Lauf
+      - name: Passwoerter und TLS-Zertifikat erzeugen
+        run: |
+          cp .env.example .env
+          db_password=$(openssl rand -hex 16)
+          db_admin_password=$(openssl rand -hex 16)
+          sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=$db_password/" .env
+          sed -i "s/^DB_ADMIN_PASSWORD=.*/DB_ADMIN_PASSWORD=$db_admin_password/" .env
+          echo "$db_password" > extras/compose/postgres/password-gast.txt
+          echo "$db_admin_password" > extras/compose/postgres/password.txt
+          mkdir -p src/config/tls
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost \
+            -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" \
+            -keyout src/config/tls/key.pem -out src/config/tls/certificate.crt
+
+      - name: Datenbank starten
+        run: |
+          docker compose up -d --wait
+          docker compose cp postgres:/tls/server.crt src/config/postgresql/server.crt
+
+      - run: pnpm run tsc
+
+      # setup.global.mts wartet, bis der Server erreichbar ist
+      - name: Server starten und Integrationstests ausfuehren
+        run: |
+          pnpm start > server.log 2>&1 &
+          pnpm run test:integration
+
+      - name: Logs bei Fehlern
+        if: failure()
+        run: |
+          cat server.log || true
+          docker compose logs --tail 100

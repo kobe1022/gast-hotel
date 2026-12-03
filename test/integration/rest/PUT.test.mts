@@ -1,9 +1,9 @@
 import { beforeAll, describe, test } from 'vitest';
-import { emailVorhanden, randomEmail, randomUsername } from '../constants.mts';
+import { emailVorhanden, gastIdNichtVorhanden, randomEmail } from '../constants.mts';
 import { client } from './client.mts';
+import { neuerGast } from './neuer-gast.mts';
 
 const email = randomEmail('put');
-const username = randomUsername('itput');
 
 let location: string;
 
@@ -14,7 +14,7 @@ const gastDaten = (vorname: string) => {
         email,
         treuestufe: 1,
         hasNewsletter: true,
-        username,
+        geburtsdatum: '1990-01-31',
     };
 };
 
@@ -22,10 +22,7 @@ const gastDaten = (vorname: string) => {
 // oxlint-disable-next-line max-lines-per-function
 describe('PUT /gast/:id', () => {
     beforeAll(async () => {
-        const { headers } = await client.post('/gast', {
-            ...gastDaten('Integrationstest'),
-            adresse: { plz: '76133', ort: 'Karlsruhe' },
-        });
+        const { headers } = await client.post('/gast', { ...neuerGast('itput'), email });
         location = headers['location'] as string;
     });
 
@@ -79,6 +76,28 @@ describe('PUT /gast/:id', () => {
 
         // then
         expect(status).toBe(422);
+    });
+
+    test('Ungueltige Daten liefern 422', async ({ expect }) => {
+        // when
+        const { status } = await client.put(
+            location,
+            { ...gastDaten('Geaendert'), treuestufe: 99 },
+            { headers: { 'If-Match': '"1"' } },
+        );
+
+        // then
+        expect(status).toBe(422);
+    });
+
+    test('Unbekannte ID liefert 404', async ({ expect }) => {
+        // when
+        const { status } = await client.put(`/gast/${gastIdNichtVorhanden}`, gastDaten('Neu'), {
+            headers: { 'If-Match': '"0"' },
+        });
+
+        // then
+        expect(status).toBe(404);
     });
 
     // kein afterAll erlaubt (siehe oxlint.config.mts): Aufraeumen als letzter Test

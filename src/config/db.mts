@@ -27,7 +27,9 @@ const ca = await readCertificate(new URL(cert, new URL('..', configURL)));
 const poolConfig: PoolConfig = {
     database,
     host,
-    ssl: { ca, minVersion: tlsMinVersion, maxVersion: tlsMaxVersion },
+    // rejectUnauthorized: das Zertifikat der DB wird immer geprueft, auch wenn
+    // NODE_TLS_REJECT_UNAUTHORIZED=0 fuer andere Verbindungen gesetzt ist
+    ssl: { ca, rejectUnauthorized: true, minVersion: tlsMinVersion, maxVersion: tlsMaxVersion },
     sslnegotiation: 'direct',
     max: poolMax,
     idleTimeoutMillis: poolIdleTimeoutMillis,

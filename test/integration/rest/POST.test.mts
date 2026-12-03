@@ -1,70 +1,94 @@
 import { describe, test } from 'vitest';
-import { emailVorhanden, randomEmail, randomUsername } from '../constants.mts';
+import { Buffer } from 'node:buffer';
 import { client } from './client.mts';
+import { emailVorhanden } from '../constants.mts';
+import { neuerGast } from './neuer-gast.mts';
 
+const OK = 200;
+const CREATED = 201;
 const BAD_REQUEST = 400;
-const TREUESTUFE = 1;
+const UNPROCESSABLE_CONTENT = 422;
+const ANZAHL_GLEICHZEITIG = 5;
 
-const gueltigerGast = () => {
-    return {
-        vorname: 'Integrationstest',
-        nachname: 'Post',
-        email: randomEmail('post'),
-        treuestufe: TREUESTUFE,
-        hasNewsletter: true,
-        username: randomUsername('itpost'),
-        adresse: { plz: '76133', ort: 'Karlsruhe' },
-    };
-};
-
+// oxlint-disable-next-line max-lines-per-function
 describe('POST /gast', () => {
-    test('Neuer Gast wird angelegt', async ({ expect }) => {
+    test('Neuer Gast wird angelegt und ist abrufbar', async ({ expect }) => {
+        // given
+        const gast = neuerGast('itpost');
+
         // when
-        const { status, headers } = await client.post('/gast', gueltigerGast());
+        const { status, headers } = await client.post('/gast', gast);
 
         // then
-        expect(status).toBe(201);
+        expect(status).toBe(CREATED);
 
         const location = headers['location'] as string;
 
         expect(location).toMatch(/\/gast\/\d+$/u);
 
-        // cleanup: sonst sammeln sich bei wiederholten Laeufen Test-Gaeste an
+        const danach = await client.get(location);
+
+        expect(danach.status).toBe(OK);
+        expect(danach.data.email).toBe(gast.email);
+        expect(danach.data.buchungen).toHaveLength(1);
+
+        // cleanup: sonst sammeln sich Test-Gaeste an
         await client.delete(location);
     });
 
-    test.concurrent('Doppelte E-Mail wird abgelehnt', async ({ expect }) => {
+    test('Doppelte E-Mail wird abgelehnt', async ({ expect }) => {
         // given
-        const gast = { ...gueltigerGast(), email: emailVorhanden };
+        const gast = { ...neuerGast('itpost'), email: emailVorhanden };
 
         // when
         const { status } = await client.post('/gast', gast);
 
         // then
-        expect(status).toBe(422);
+        expect(status).toBe(UNPROCESSABLE_CONTENT);
     });
 
-    test.concurrent('Fehlender Vorname wird abgelehnt', async ({ expect }) => {
+    test('Gleiche E-Mail gleichzeitig: nur ein Gast entsteht', async ({ expect }) => {
         // given
-        const ohneVorname = {
-            nachname: 'Post',
-            email: randomEmail('post-invalid'),
-            treuestufe: TREUESTUFE,
-            hasNewsletter: true,
-            username: randomUsername('itpostx'),
-            adresse: { plz: '76133', ort: 'Karlsruhe' },
-        };
+        const gast = neuerGast('itrace');
 
         // when
-        const { status } = await client.post('/gast', ohneVorname);
+        const responses = await Promise.all(
+            Array.from(
+                { length: ANZAHL_GLEICHZEITIG },
+                async () => await client.post('/gast', gast),
+            ),
+        );
 
         // then
-        expect(status).toBe(422);
+        const angelegt = responses.filter(({ status }) => status === CREATED);
+        const abgelehnt = responses.filter(({ status }) => status === UNPROCESSABLE_CONTENT);
+
+        expect(angelegt).toHaveLength(1);
+        expect(abgelehnt).toHaveLength(ANZAHL_GLEICHZEITIG - 1);
+
+        await client.delete(angelegt[0]?.headers['location'] as string);
     });
 
-    test.concurrent('Ungueltiges JSON wird abgelehnt', async ({ expect }) => {
+    test('Fehlender Vorname wird abgelehnt', async ({ expect }) => {
+        // given
+        const { vorname, ...ohneVorname } = neuerGast('itpostx');
+
         // when
-        const { status } = await client.post('/gast', '{ kaputt', {
+        const { status, data } = await client.post('/gast', ohneVorname);
+
+        // then
+        expect(vorname).toBeDefined();
+        expect(status).toBe(UNPROCESSABLE_CONTENT);
+
+        const { detail } = data as { detail: { path: string[] }[] };
+
+        expect(detail.map((issue) => issue.path[0])).toStrictEqual(['vorname']);
+    });
+
+    test('Ungueltiges JSON wird abgelehnt', async ({ expect }) => {
+        // when
+        // als Buffer, sonst wandelt axios den Text in gueltiges JSON um
+        const { status } = await client.post('/gast', Buffer.from('{ kaputt'), {
             headers: { 'Content-Type': 'application/json' },
         });
 

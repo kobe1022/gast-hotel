@@ -1,14 +1,20 @@
 import { client } from './rest/client.mts';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const timeoutMillis = 10_000;
+const timeoutMillis = 30_000;
 const intervalMillis = 500;
 
+const reload = async () => {
+    const { status } = await client.post('/dev/db_populate');
+    if (status !== 200) {
+        throw new Error(`Die Testdaten wurden nicht neu geladen: Status ${status}`);
+    }
+};
+
 /**
- * Wartet, bis der Server erreichbar ist, bevor die Integrationstests laufen.
- * Die DB wird vom Server selbst beim Start aus den CSV-Dateien neu geladen
- * (siehe populate() in src/config/dev/db-populate.mts), ein eigener
- * Reload-Aufruf ist hier nicht noetig.
+ * Wartet, bis der Server erreichbar ist, und lädt dann die Testdaten neu, damit
+ * jeder Lauf mit demselben Stand beginnt. Dazu muss der Server mit
+ * NODE_ENV=development und `db.populate = true` laufen.
  */
 export const setup = async () => {
     const deadline = Date.now() + timeoutMillis;
@@ -17,10 +23,15 @@ export const setup = async () => {
             // oxlint-disable-next-line no-await-in-loop
             const { status } = await client.get('/admin/health/readiness');
             if (status === 200) {
+                // oxlint-disable-next-line no-await-in-loop
+                await reload();
                 return;
             }
-        } catch {
+        } catch (err) {
             // Server noch nicht erreichbar, erneut versuchen
+            if (Date.now() + intervalMillis >= deadline) {
+                throw err;
+            }
         }
         // oxlint-disable-next-line no-await-in-loop
         await sleep(intervalMillis);
