@@ -1,0 +1,67 @@
+# Aufruf: der Appserver (extras/compose/gast) muss schon laufen, da das Netzwerk
+# "acme-network" von dort kommt.
+#           docker compose up
+#           docker compose down
+
+services:
+  prometheus:
+    # https://hub.docker.com/r/prom/prometheus/tags
+    image: prom/prometheus:v3.13.5
+    ports:
+      - published: 9090
+        target: 9090
+    volumes:
+      - type: bind
+        source: ./prometheus.yml
+        target: /etc/prometheus/prometheus.yml
+        read_only: true
+    networks: [acme-network]
+    hostname: prometheus
+    container_name: prometheus
+    cap_drop: [ALL]
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+  grafana:
+    # https://hub.docker.com/r/grafana/grafana/tags
+    image: grafana/grafana:12.4.0
+    ports:
+      - published: 3001
+        target: 3000
+    volumes:
+      - type: bind
+        source: ./grafana-datasources
+        target: /etc/grafana/provisioning/datasources
+        read_only: true
+      - type: bind
+        source: ./grafana-dashboards/provider.yml
+        target: /etc/grafana/provisioning/dashboards/provider.yml
+        read_only: true
+      - type: bind
+        source: ./grafana-dashboards
+        target: /var/lib/grafana/dashboards
+        read_only: true
+    environment:
+      # nur fuer die lokale Demo, siehe ReadMe.md
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    depends_on: [prometheus]
+    networks: [acme-network]
+    hostname: grafana
+    container_name: grafana
+    cap_drop: [ALL]
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+networks:
+  acme-network:
+    name: acme-network
+    external: true

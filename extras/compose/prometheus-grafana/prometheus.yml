@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: gast-hotel
+    scheme: https
+    tls_config:
+      # selbstsigniertes Zertifikat, siehe ReadMe.md im Hauptprojekt
+      insecure_skip_verify: true
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["gast:3000"]

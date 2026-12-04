@@ -281,4 +281,9 @@ Audience, Ablauf):
 und `token`. `create` braucht im Header `Authorization` einen Token mit der Rolle
 `admin`.
 
-Der Schutz der REST-Endpunkte nach Rollen folgt noch.
+## Monitoring
+
+`GET /metrics` liefert Standard-Metriken sowie Anfragen und Antwortzeiten im
+Prometheus-Format. Prometheus und Grafana mit einem fertigen Dashboard starten
+mit `docker compose up` in `extras/compose/prometheus-grafana`, siehe dort
+`ReadMe.md`.
