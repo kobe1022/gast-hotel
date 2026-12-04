@@ -11,6 +11,11 @@
 export class UnauthorizedError extends Error {}
 
 /**
+ * Error-Klasse für fehlende Berechtigung (Rolle nicht vorhanden).
+ */
+export class ForbiddenError extends Error {}
+
+/**
  * Error-Klasse für internen Fehler.
  */
 export class InternalServerError extends Error {}

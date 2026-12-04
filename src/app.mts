@@ -6,9 +6,11 @@ import {
     VersionInvalidError,
     VersionOutdatedError,
 } from './gast/service/errors.mts';
+import { ForbiddenError, UnauthorizedError } from './security/errors.mts';
 import {
     badRequest,
     createProblemDetails,
+    forbidden,
     internalServerError,
     notFound,
     preconditionFailed,
@@ -17,7 +19,6 @@ import {
 } from './problem-details.mts';
 import { BadRequestError } from './gast/router/errors.mts';
 import { Hono } from 'hono';
-import { UnauthorizedError } from './security/errors.mts';
 import { type ZodError } from 'zod';
 import { authRouter } from './security/auth-router.mts';
 import { compress } from 'hono/compress';
@@ -97,6 +98,10 @@ app.onError((error, c) => {
 
     if (error instanceof UnauthorizedError) {
         return createProblemDetails(c, unauthorized, error.message);
+    }
+
+    if (error instanceof ForbiddenError) {
+        return createProblemDetails(c, forbidden, error.message);
     }
 
     logger.error('Interner Fehler: %o', error);

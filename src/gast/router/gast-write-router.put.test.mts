@@ -14,6 +14,18 @@ vi.mock(
     () => mockedWriteService as unknown as typeof import('../service/gast-write-service.mts'),
 );
 
+// Hoisting: wird an den (Datei-) Anfang verschoben
+const { verifyTokenMock, mockedTokenVerify } = vi.hoisted(() => {
+    const verifyToken = vi.fn<(token: string) => Promise<unknown>>();
+    return { verifyTokenMock: verifyToken, mockedTokenVerify: { verifyToken } };
+});
+
+// vi.mock() bewirkt Hoisting
+vi.mock(
+    import('../../security/token-verify.mts'),
+    () => mockedTokenVerify as unknown as typeof import('../../security/token-verify.mts'),
+);
+
 const ID = 1000;
 const NO_CONTENT = 204;
 const NOT_FOUND = 404;
@@ -34,13 +46,17 @@ const gastUpdate = {
 const put = async (id: string, headers: Record<string, string>, body: unknown) =>
     await app.request(`/gast/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', ...headers },
+        headers: { Authorization: 'Bearer t', 'Content-Type': 'application/json', ...headers },
         body: JSON.stringify(body),
     });
 
+// oxlint-disable-next-line max-lines-per-function
 describe('PUT /gast/:id', () => {
     beforeEach(() => {
         vi.resetAllMocks();
+        verifyTokenMock.mockResolvedValue({
+            resource_access: { 'python-client': { roles: ['admin'] } },
+        });
     });
 
     test('204 mit neuer Version im ETag', async () => {

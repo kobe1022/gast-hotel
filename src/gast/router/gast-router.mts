@@ -4,6 +4,8 @@ import { acceptJson } from './accept.mts';
 import { createPage } from './page.mts';
 import { createPageable } from '../service/pageable.mts';
 import { getLogger } from '../../logger/logger.mts';
+import { rolesRequired } from '../../security/roles-required.mts';
+import { tokenRequired } from '../../security/token-required.mts';
 
 /**
  * Router für die Verwaltung von Gästen: nimmt HTTP-Requests entgegen, ruft den
@@ -18,7 +20,7 @@ const logger = getLogger('gast-router');
 // =============================================================================
 // S u c h e   m i t   P f a d - P a r a m e t e r
 // =============================================================================
-router.get('/:id', acceptJson, async (c) => {
+router.get('/:id', tokenRequired, rolesRequired('gast', 'admin'), acceptJson, async (c) => {
     const { req } = c;
     const id = Number.parseInt(req.param('id'), 10);
     logger.debug('get: id=%d', id);
@@ -46,7 +48,7 @@ router.get('/:id', acceptJson, async (c) => {
 // =============================================================================
 // S u c h e   m i t   Q u e r y - P a r a m e t e r
 // =============================================================================
-router.get('/', acceptJson, async (c) => {
+router.get('/', tokenRequired, rolesRequired('gast', 'admin'), acceptJson, async (c) => {
     const queryParams = c.req.query();
     logger.debug('get: queryParams=%o', queryParams);
 

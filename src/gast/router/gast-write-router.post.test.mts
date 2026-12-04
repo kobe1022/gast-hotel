@@ -14,6 +14,18 @@ vi.mock(
     () => mockedWriteService as unknown as typeof import('../service/gast-write-service.mts'),
 );
 
+// Hoisting: wird an den (Datei-) Anfang verschoben
+const { verifyTokenMock, mockedTokenVerify } = vi.hoisted(() => {
+    const verifyToken = vi.fn<(token: string) => Promise<unknown>>();
+    return { verifyTokenMock: verifyToken, mockedTokenVerify: { verifyToken } };
+});
+
+// vi.mock() bewirkt Hoisting
+vi.mock(
+    import('../../security/token-verify.mts'),
+    () => mockedTokenVerify as unknown as typeof import('../../security/token-verify.mts'),
+);
+
 const ID = 1234;
 const CREATED = 201;
 const BAD_REQUEST = 400;
@@ -34,13 +46,16 @@ const gastNeu = {
 const post = async (body: string) =>
     await app.request('/gast', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { Authorization: 'Bearer t', 'Content-Type': 'application/json' },
         body,
     });
 
 describe('POST /gast', () => {
     beforeEach(() => {
         vi.resetAllMocks();
+        verifyTokenMock.mockResolvedValue({
+            resource_access: { 'python-client': { roles: ['admin'] } },
+        });
     });
 
     test('201 mit Location-Header', async () => {

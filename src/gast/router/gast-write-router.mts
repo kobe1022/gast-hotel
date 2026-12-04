@@ -10,6 +10,8 @@ import { BadRequestError } from './errors.mts';
 import { Hono } from 'hono';
 import { createBaseUrl } from './create-base-url.mts';
 import { getLogger } from '../../logger/logger.mts';
+import { rolesRequired } from '../../security/roles-required.mts';
+import { tokenRequired } from '../../security/token-required.mts';
 
 /**
  * Router für das Schreiben von Gästen.
@@ -21,7 +23,7 @@ const logger = getLogger('gast-write-router');
 // =============================================================================
 // N e u a n l e g e n
 // =============================================================================
-router.post('/', async (c) => {
+router.post('/', tokenRequired, rolesRequired('admin'), async (c) => {
     let requestBody: unknown;
     try {
         requestBody = await c.req.json();
@@ -44,7 +46,7 @@ router.post('/', async (c) => {
 // =============================================================================
 // A e n d e r n
 // =============================================================================
-router.put('/:id', async (c) => {
+router.put('/:id', tokenRequired, rolesRequired('admin'), async (c) => {
     const { req } = c;
     const id = Number.parseInt(req.param('id'), 10);
     logger.debug('put: id=%d', id);
@@ -76,7 +78,7 @@ router.put('/:id', async (c) => {
 // =============================================================================
 // L o e s c h e n
 // =============================================================================
-router.delete('/:id', async (c) => {
+router.delete('/:id', tokenRequired, rolesRequired('admin'), async (c) => {
     const id = Number.parseInt(c.req.param('id'), 10);
     logger.debug('delete: id=%d', id);
     const { body } = c;

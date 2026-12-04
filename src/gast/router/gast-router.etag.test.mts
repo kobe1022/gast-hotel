@@ -14,11 +14,25 @@ vi.mock(
     () => mockedService as unknown as typeof import('../service/gast-service.mts'),
 );
 
+// Hoisting: wird an den (Datei-) Anfang verschoben
+const { verifyTokenMock, mockedTokenVerify } = vi.hoisted(() => {
+    const verifyToken = vi.fn<(token: string) => Promise<unknown>>();
+    return { verifyTokenMock: verifyToken, mockedTokenVerify: { verifyToken } };
+});
+
+// vi.mock() bewirkt Hoisting
+vi.mock(
+    import('../../security/token-verify.mts'),
+    () => mockedTokenVerify as unknown as typeof import('../../security/token-verify.mts'),
+);
+
 const ID = 1000;
 const OK = 200;
 const NOT_MODIFIED = 304;
 const NOT_ACCEPTABLE = 406;
 const VERSION = 3;
+
+const AUTH = 'Bearer t';
 
 const gastSelect: Readonly<GastSelect> = {
     id: ID,
@@ -39,11 +53,14 @@ describe('GET /gast/:id mit ETag', () => {
     beforeEach(() => {
         vi.resetAllMocks();
         findByIdMock.mockResolvedValue(new GastDTO(gastSelect));
+        verifyTokenMock.mockResolvedValue({
+            resource_access: { 'python-client': { roles: ['gast'] } },
+        });
     });
 
     test('200 mit ETag', async () => {
         // when
-        const response = await app.request(`/gast/${ID}`);
+        const response = await app.request(`/gast/${ID}`, { headers: { Authorization: AUTH } });
 
         // then
         expect(response.status).toBe(OK);
@@ -52,7 +69,9 @@ describe('GET /gast/:id mit ETag', () => {
 
     test.each(['"3"', 'W/"3"'])('304 bei If-None-Match %s', async (etag) => {
         // when
-        const response = await app.request(`/gast/${ID}`, { headers: { 'If-None-Match': etag } });
+        const response = await app.request(`/gast/${ID}`, {
+            headers: { Authorization: AUTH, 'If-None-Match': etag },
+        });
 
         // then
         expect(response.status).toBe(NOT_MODIFIED);
@@ -60,7 +79,9 @@ describe('GET /gast/:id mit ETag', () => {
 
     test('200 bei veraltetem If-None-Match', async () => {
         // when
-        const response = await app.request(`/gast/${ID}`, { headers: { 'If-None-Match': '"2"' } });
+        const response = await app.request(`/gast/${ID}`, {
+            headers: { Authorization: AUTH, 'If-None-Match': '"2"' },
+        });
 
         // then
         expect(response.status).toBe(OK);
@@ -71,13 +92,18 @@ describe('GET /gast/:id mit Accept', () => {
     beforeEach(() => {
         vi.resetAllMocks();
         findByIdMock.mockResolvedValue(new GastDTO(gastSelect));
+        verifyTokenMock.mockResolvedValue({
+            resource_access: { 'python-client': { roles: ['gast'] } },
+        });
     });
 
     test.each(['application/json', 'text/html,application/xml,*/*;q=0.8', '*/*'])(
         '200 bei Accept %s',
         async (accept) => {
             // when
-            const response = await app.request(`/gast/${ID}`, { headers: { Accept: accept } });
+            const response = await app.request(`/gast/${ID}`, {
+                headers: { Accept: accept, Authorization: AUTH },
+            });
 
             // then
             expect(response.status).toBe(OK);
@@ -86,7 +112,9 @@ describe('GET /gast/:id mit Accept', () => {
 
     test.each([`/gast/${ID}`, '/gast'])('406 bei Accept text/xml: %s', async (path) => {
         // when
-        const response = await app.request(path, { headers: { Accept: 'text/xml' } });
+        const response = await app.request(path, {
+            headers: { Accept: 'text/xml', Authorization: AUTH },
+        });
 
         // then
         expect(response.status).toBe(NOT_ACCEPTABLE);
