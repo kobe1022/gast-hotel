@@ -37,7 +37,13 @@ jobs:
           export DB_ADMIN_PASSWORD=$(openssl rand -hex 16)
           docker compose -f .github/ci/compose.yml up --no-build --detach --wait
           curl --insecure --fail --silent https://localhost:3000/admin/health/readiness
-          curl --insecure --fail --silent https://localhost:3000/gast/20
+          # Ohne Keycloak in der CI gibt es keinen Token: /gast ist durch die
+          # Rollen-Middleware geschuetzt, ohne Token erwartet man hier 401 (#42).
+          status=$(curl --insecure --silent --output /dev/null --write-out '%{http_code}' https://localhost:3000/gast/20)
+          if [ "$status" != "401" ]; then
+              echo "Erwartet 401 ohne Token, erhalten: $status"
+              exit 1
+          fi
 
       - name: Logs bei Fehlern
         if: failure()
