@@ -287,3 +287,8 @@ und `token`. `create` braucht im Header `Authorization` einen Token mit der Roll
 Prometheus-Format. Prometheus und Grafana mit einem fertigen Dashboard starten
 mit `docker compose up` in `extras/compose/prometheus-grafana`, siehe dort
 `ReadMe.md`.
+
+## Lasttest
+
+`pnpm run k6` testet die Szenarien "suche" und "anlegen" mit
+[k6](https://k6.io), siehe `test/lasttest/ReadMe.md`.
