@@ -1,7 +1,6 @@
-import { adminCredentials, startMockKeycloak } from './mock-keycloak.mts';
 import { client } from './rest/client.mts';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { token } from './rest/token.mts';
+import { startMockKeycloak } from './mock-keycloak.mts';
 
 const timeoutMillis = 30_000;
 const intervalMillis = 500;
@@ -15,16 +14,11 @@ const reload = async () => {
     }
 };
 
-const anmelden = async () => {
-    const accessToken = await token(adminCredentials.username, adminCredentials.password);
-    client.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
-};
-
 /**
- * Startet den Mock-Keycloak (#43), wartet, bis der Server erreichbar ist, lädt
- * dann die Testdaten neu und meldet sich an, damit jeder Lauf mit demselben
- * Stand und einem gültigen Token beginnt. Dazu muss der Server mit
- * NODE_ENV=development und `db.populate = true` laufen.
+ * Startet den Mock-Keycloak (#43), wartet, bis der Server erreichbar ist, und
+ * lädt dann die Testdaten neu, damit jeder Lauf mit demselben Stand beginnt.
+ * Dazu muss der Server mit NODE_ENV=development und `db.populate = true`
+ * laufen.
  */
 export const setup = async () => {
     mockKeycloak = await startMockKeycloak();
@@ -37,8 +31,6 @@ export const setup = async () => {
             if (status === 200) {
                 // oxlint-disable-next-line no-await-in-loop
                 await reload();
-                // oxlint-disable-next-line no-await-in-loop
-                await anmelden();
                 return;
             }
         } catch (err) {
