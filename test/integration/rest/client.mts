@@ -41,8 +41,13 @@ const holeToken = async (): Promise<string> => {
     }
 };
 
+// Der Location-Header aus POST/PUT ist eine absolute URL, kein reiner Pfad:
+// erst in eine URL aufloesen, dann nur den Pfad pruefen.
+const istGastPfad = (url: string, configBaseURL?: string): boolean =>
+    new URL(url, configBaseURL).pathname.startsWith('/gast');
+
 client.interceptors.request.use(async (config) => {
-    if (config.url?.startsWith('/gast') === true) {
+    if (config.url !== undefined && istGastPfad(config.url, config.baseURL)) {
         config.headers.set('Authorization', `Bearer ${await holeToken()}`);
     }
     return config;
