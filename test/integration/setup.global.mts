@@ -1,8 +1,12 @@
+import { adminCredentials, startMockKeycloak } from './mock-keycloak.mts';
 import { client } from './rest/client.mts';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { token } from './rest/token.mts';
 
 const timeoutMillis = 30_000;
 const intervalMillis = 500;
+
+let mockKeycloak: Awaited<ReturnType<typeof startMockKeycloak>> | undefined;
 
 const reload = async () => {
     const { status } = await client.post('/dev/db_populate');
@@ -11,12 +15,20 @@ const reload = async () => {
     }
 };
 
+const anmelden = async () => {
+    const accessToken = await token(adminCredentials.username, adminCredentials.password);
+    client.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
+};
+
 /**
- * Wartet, bis der Server erreichbar ist, und lädt dann die Testdaten neu, damit
- * jeder Lauf mit demselben Stand beginnt. Dazu muss der Server mit
+ * Startet den Mock-Keycloak (#43), wartet, bis der Server erreichbar ist, lädt
+ * dann die Testdaten neu und meldet sich an, damit jeder Lauf mit demselben
+ * Stand und einem gültigen Token beginnt. Dazu muss der Server mit
  * NODE_ENV=development und `db.populate = true` laufen.
  */
 export const setup = async () => {
+    mockKeycloak = await startMockKeycloak();
+
     const deadline = Date.now() + timeoutMillis;
     while (Date.now() < deadline) {
         try {
@@ -25,6 +37,8 @@ export const setup = async () => {
             if (status === 200) {
                 // oxlint-disable-next-line no-await-in-loop
                 await reload();
+                // oxlint-disable-next-line no-await-in-loop
+                await anmelden();
                 return;
             }
         } catch (err) {
@@ -39,4 +53,8 @@ export const setup = async () => {
     throw new Error(
         `Server unter ${client.defaults.baseURL ?? ''} nicht erreichbar. Vorher "pnpm start" bzw. "pnpm run dev" ausfuehren.`,
     );
+};
+
+export const teardown = async () => {
+    await mockKeycloak?.close();
 };
