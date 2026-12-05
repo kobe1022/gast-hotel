@@ -1,8 +1,11 @@
 import { Pool, type PoolConfig } from 'pg';
 import { configURL, getConfig } from './config.mts';
 import { drizzle } from 'drizzle-orm/node-postgres';
+import { getLogger } from '../logger/logger.mts';
 import { readCertificate } from './db-certificate.mts';
 import { relations } from '../db/relations.mts';
+
+const logger = getLogger('config/db');
 
 // "Top-level await"
 const config = await getConfig();
@@ -38,6 +41,14 @@ const poolConfig: PoolConfig = {
 
 const pool = new Pool({ ...poolConfig, user, password });
 const adminPool = new Pool({ ...poolConfig, user: admin, password: adminPassword });
+
+// Faellt die DB aus, meldet der Pool das fuer wartende Verbindungen als Event.
+// Ohne Listener wuerde sich der Server beenden. Der Pool verbindet sich selbst neu.
+for (const einPool of [pool, adminPool]) {
+    einPool.on('error', (err) => {
+        logger.error('Verbindung zur DB verloren: %s', err.message);
+    });
+}
 
 // "db" fuer die REST-/GraphQL-Schnittstelle, "dbAdmin" z.B. fuer COPY beim Neuladen der Testdaten
 export const db = drizzle({ client: pool, relations });
