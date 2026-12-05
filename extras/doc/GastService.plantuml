@@ -1,0 +1,39 @@
+' Preview durch <Alt>d
+
+@startuml Anwendungskern Lesen
+
+interface Promise<T>
+interface Readonly<T> <<type>>
+
+package config {
+  object db <<singleton>>
+}
+
+package gast {
+  package service #DDDDDD {
+    exception NotFoundError
+    object buildWhere <<function>>
+    class Slice<T>
+    class GastDTO <<type>>
+
+    class GastService << control >> {
+      + async findById(id: number): Promise<Readonly<GastDTO>>
+      + async findVersionById(id: number): Promise<number>
+      + async existsById(id: number): Promise<boolean>
+      + async find(suchparameter, pageable: Pageable): Promise<Readonly<Slice<GastDTO>>>
+      + async findAll(pageable: Pageable): Promise<Readonly<Slice<GastDTO>>>
+    }
+
+    GastService ..> buildWhere
+    GastService .up.> NotFoundError
+    GastService .up.> Promise
+    GastService .up.> Readonly
+    GastService ..> GastDTO
+    GastService ..> Slice
+    GastService ..> db
+  }
+}
+
+hide empty members
+
+@enduml

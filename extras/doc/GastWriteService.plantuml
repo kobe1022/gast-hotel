@@ -1,0 +1,42 @@
+' Preview durch <Alt>d
+
+@startuml Anwendungskern Schreiben
+
+interface Promise<T>
+
+package config {
+  object db <<singleton>>
+}
+
+package mail {
+  object sendmail <<function>>
+}
+
+package gast {
+  package service #DDDDDD {
+    exception EmailExistsError
+    exception NotFoundError
+    exception VersionInvalidError
+    exception VersionOutdatedError
+    class GastService << control >>
+
+    class GastWriteService << control >> {
+      + async insert(gastNeu: GastNeuType): Promise<number>
+      + async update(id: number, gast: GastUpdateType, versionStr: string): Promise<number>
+      + async deleteFn(id: number): Promise<boolean>
+    }
+
+    GastWriteService .up.> EmailExistsError
+    GastWriteService .up.> NotFoundError
+    GastWriteService .up.> VersionInvalidError
+    GastWriteService .up.> VersionOutdatedError
+    GastWriteService .up.> Promise
+    GastWriteService ..> GastService
+    GastWriteService ..> db
+    GastWriteService ..> sendmail
+  }
+}
+
+hide empty members
+
+@enduml

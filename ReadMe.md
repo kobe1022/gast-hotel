@@ -1,8 +1,32 @@
 # gast-hotel
 
 Verwaltung von Hotelgästen als REST- und GraphQL-Service mit TypeScript, Hono,
-Drizzle und PostgreSQL. Das Projekt ist im Aufbau; der Projektplan liegt unter
-GitHub Projects.
+Drizzle und PostgreSQL. Der Projektplan liegt unter GitHub Projects.
+
+## Inhalt
+
+- [Voraussetzungen](#voraussetzungen)
+- [Vorbereitung der Installation](#vorbereitung-der-installation)
+- [Werkzeuge prüfen](#werkzeuge-prüfen)
+- [Pakete installieren und übersetzen](#pakete-installieren-und-übersetzen)
+- [Einfacher Server (Hello World)](#einfacher-server-hello-world)
+- [Konfiguration](#konfiguration)
+- [Server mit TLS (HTTPS)](#server-mit-tls-https)
+- [Verzeichnisstruktur und Schichten](#verzeichnisstruktur-und-schichten)
+- [Statische Codeanalyse](#statische-codeanalyse)
+- [Sicherheitslücken](#sicherheitslücken)
+- [Docker](#docker)
+- [Tests aufrufen](#tests-aufrufen)
+- [Anmeldung und Zugriffsschutz](#anmeldung-und-zugriffsschutz)
+- [GraphQL](#graphql)
+- [Suche mit der Methode QUERY](#suche-mit-der-methode-query)
+- [Health](#health)
+- [Monitoring](#monitoring)
+- [Lasttest](#lasttest)
+- [AsciiDoctor und PlantUML](#asciidoctor-und-plantuml)
+- [API-Dokumentation mit Typedoc](#api-dokumentation-mit-typedoc)
+- [Empfohlene Code-Konventionen](#empfohlene-code-konventionen)
+- [Port bereits belegt?](#port-bereits-belegt)
 
 ## Voraussetzungen
 
@@ -72,8 +96,7 @@ Codeänderungen wird er automatisch neu gestartet.
 
 Die Konfiguration steht in `src/config/config.toml` und wird mit _c12_ gelesen und mit _Zod_
 geprüft. Fehlt ein Wert, gilt der Default aus `src/config/config.mts`, z.B. Port 3000. Die
-Abschnitte sind `[server]`, `[db]`, `[keycloak]`, `[mail]` und `[log]`; sie werden erst mit den
-jeweiligen Aufgaben benutzt.
+Abschnitte sind `[server]`, `[db]`, `[keycloak]`, `[mail]` und `[log]`.
 
 Umgebungsvariablen stehen in der Datei `.env`, die nicht eingecheckt wird. Als Vorlage dient
 `.env.example`:
@@ -82,8 +105,8 @@ Umgebungsvariablen stehen in der Datei `.env`, die nicht eingecheckt wird. Als V
 copy .env.example .env
 ```
 
-Das Client Secret für Keycloak in `.env` ist ein Platzhalter und wird nach dem Einrichten von
-Keycloak durch das echte Secret ersetzt.
+Das Client Secret für Keycloak in `.env` ist ein Platzhalter und wird durch das echte Secret
+aus Keycloak ersetzt.
 
 ## Server mit TLS (HTTPS)
 
@@ -216,8 +239,7 @@ pnpm audit
 pnpm audit --prod
 ```
 
-Beide Aufrufe melden aktuell keine bekannte Lücke. Die Lücke GHSA-g3hv-75wg-m249 in `minimatch`
-(ein Paket von `typedoc`) ist durch den Eintrag `overrides` in `pnpm-workspace.yaml` behoben.
+Beide Aufrufe melden aktuell keine bekannte Lücke.
 
 ### OWASP Dependency Check
 
@@ -265,30 +287,117 @@ Der Workflow `.github/workflows/docker.yml` baut das Image, startet damit das
 Gesamtsystem und ruft Docker Scout auf, sobald die Secrets `DOCKERHUB_USERNAME` und
 `DOCKERHUB_TOKEN` im Repository angelegt sind.
 
-## Anmeldung
+## Tests aufrufen
+
+Die Unit-Tests brauchen weder Server noch Datenbank:
+
+```shell
+pnpm test
+pnpm run test:coverage
+```
+
+Für die Integrationstests muss die Datenbank laufen und der Server mit
+`NODE_ENV=development` gestartet sein. Keycloak darf _nicht_ laufen, weil die Tests auf
+demselben Port ein eigenes Mock-Keycloak starten (`test/integration/mock-keycloak.mts`).
+Der Server merkt sich dessen Schlüssel, deshalb vor jedem Durchlauf neu starten.
+
+```shell
+pnpm tsc
+pnpm start
+# in einer zweiten Shell
+pnpm run test:integration
+```
+
+Die Aufrufe mit _Bruno_ stehen in `extras/bruno/gast`, siehe dort `ReadMe.md`.
+
+## Anmeldung und Zugriffsschutz
 
 Der Server holt Tokens bei Keycloak und prueft sie mit _jose_ (Signatur, Aussteller,
 Audience, Ablauf):
 
-| Aufruf              | Ergebnis                                                 |
-| ------------------- | -------------------------------------------------------- |
-| `QUERY /auth/token` | Tokens zu `username` und `password`, sonst 401           |
-| `GET /auth/me`      | Benutzername und Rollen zum Bearer-Token, sonst 401      |
+| Aufruf              | Ergebnis                                            |
+| ------------------- | --------------------------------------------------- |
+| `QUERY /auth/token` | Tokens zu `username` und `password`, sonst 401      |
+| `GET /auth/me`      | Benutzername und Rollen zum Bearer-Token, sonst 401 |
+
+Die Middleware `rolesRequired` (`src/security/roles-required.mts`) schuetzt die
+Endpunkte. Ohne gueltigen Token ist die Antwort 401, ohne passende Rolle 403:
+
+| Zugriff                                  | Rollen          |
+| ---------------------------------------- | --------------- |
+| `GET /gast`, `GET /gast/:id`             | `gast`, `admin` |
+| `QUERY /gast`                            | `gast`, `admin` |
+| `POST`, `PUT`, `DELETE /gast`            | `admin`         |
+| `POST /dev/db_populate`                  | `admin`         |
+| GraphQL `gast`, `gaeste`                 | `gast`, `admin` |
+| GraphQL `create`, `update`, `delete`     | `admin`         |
 
 ## GraphQL
 
-`POST /graphql` bietet die Queries `gast` und `gaeste` sowie die Mutationen `create`
-und `token`. `create` braucht im Header `Authorization` einen Token mit der Rolle
-`admin`.
+`POST /graphql` bietet die Queries `gast` und `gaeste` sowie die Mutationen `create`,
+`update`, `delete` und `token`. Nur `token` geht ohne Anmeldung.
+
+## Suche mit der Methode QUERY
+
+Neben `GET /gast?nachname=...` gibt es `QUERY /gast` mit den Suchparametern als JSON im
+Body, z.B. `{ "nachname": "ecke", "size": 2 }`.
+
+## Health
+
+`GET /admin/health/liveness` liefert 200, solange der Server laeuft.
+`GET /admin/health/readiness` prueft zusaetzlich die Datenbank und liefert bei Ausfall
+503.
 
 ## Monitoring
 
-`GET /metrics` liefert Standard-Metriken sowie Anfragen und Antwortzeiten im
-Prometheus-Format. Prometheus und Grafana mit einem fertigen Dashboard starten
-mit `docker compose up` in `extras/compose/prometheus-grafana`, siehe dort
-`ReadMe.md`.
+`GET /prometheus` liefert die Metriken fuer Prometheus. Prometheus und Grafana starten
+mit `docker compose up` in `extras/compose/prometheus-grafana`, siehe dort `ReadMe.md`.
 
 ## Lasttest
 
-`pnpm run k6` testet die Szenarien "suche" und "anlegen" mit
-[k6](https://k6.io), siehe `test/lasttest/ReadMe.md`.
+`pnpm run k6` fuehrt den Lasttest mit [k6](https://k6.io) aus, siehe
+`test/lasttest/ReadMe.md`.
+
+## AsciiDoctor und PlantUML
+
+Das Projekthandbuch `extras/doc/projekthandbuch.adoc` wird mit
+
+```shell
+pnpm run asciidoctor
+```
+
+nach `extras/doc/html` erzeugt. Die Diagramme rendert [Kroki](https://kroki.io), dafuer
+ist eine Internet-Verbindung noetig. Hinweise zur Vorschau stehen in
+`extras/doc/ReadMe.md`.
+
+## API-Dokumentation mit Typedoc
+
+```shell
+pnpm run typedoc
+```
+
+Das Ergebnis steht in `extras/doc/api`. Typedoc laeuft noch nicht mit der
+TypeScript-7-Beta und wird deshalb getrennt mit TypeScript 6 aufgerufen.
+
+## Empfohlene Code-Konventionen
+
+In Anlehnung an die
+[Guidelines von TypeScript](https://github.com/Microsoft/TypeScript/wiki/Coding-guidelines):
+
+- Klassennamen mit PascalCase
+- Union-Types (mit Strings) statt Enums
+- Attribute und Funktionen mit camelCase
+- Interfaces _nicht_ mit vorangestelltem _I_
+- Arrow-Functions statt `function()`
+- `undefined` verwenden und nicht `null`
+- Geschweifte Klammern bei if-Anweisungen
+
+## Port bereits belegt?
+
+Falls der Server nicht startet, weil z.B. der Port `3000` belegt ist, kann man in der
+PowerShell den Prozess ermitteln und beenden:
+
+```powershell
+Get-NetTCPConnection -LocalPort 3000 -State Listen
+Stop-Process -Id <Prozess-ID>
+```

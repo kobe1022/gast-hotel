@@ -1,54 +1,122 @@
+// Preview durch <Strg><Shift>v
+
 = Projekthandbuch: Gast-Hotel
 Team Gast-Hotel
+:doctype: book
 :toc: left
-:toclevels: 3
+:sectanchors:
+:sectlinks:
 :sectnums:
-:source-highlighter: rouge
-:imagesdir: .
+:source-highlighter: highlight.js
+:icons: font
+// :kroki-server-url: https://kroki.io
 
-== Überblick
+== Der Applikationsserver
 
-_Gast-Hotel_ ist eine REST- und GraphQL-Schnittstelle zur Verwaltung von
-Hotelgästen (Anlegen, Suchen, Ändern, Löschen samt Adresse und Buchungen).
-Implementiert ist der Server mit TypeScript, https://hono.dev[Hono] als
-Webframework, https://orm.drizzle.team[Drizzle ORM] für den Zugriff auf
-PostgreSQL sowie https://zod.dev[Zod] für die Validierung der Eingabedaten.
-Authentifizierung und Autorisierung erfolgen über Keycloak (OIDC/OAuth 2).
+=== Der Applikationsserver im Überblick
 
-== Anwendungsfälle
+_Gast-Hotel_ verwaltet Hotelgäste mit Adresse und Buchungen über eine REST- und eine
+GraphQL-Schnittstelle. Der Server ist mit TypeScript, https://hono.dev[Hono],
+https://orm.drizzle.team[Drizzle ORM] und https://zod.dev[Zod] implementiert. Die
+Daten liegen in PostgreSQL, die Anmeldung übernimmt Keycloak.
 
-Die folgenden Anwendungsfälle ergeben sich aus den Rollen _Besucher_, _Gast_
-und _Admin_:
+Wer die Rolle `gast` hat, darf Gäste suchen. Anlegen, Ändern und Löschen ist der Rolle
+`admin` vorbehalten.
 
-plantuml::use-cases.plantuml[]
+.Use Cases
+[plantuml,use-cases,svg]
+----
+include::use-cases.plantuml[]
+----
 
-== Komponenten
+Die Anwendung ist in Schichten aufgeteilt: Die Router für REST und die Resolver für
+GraphQL nehmen die Anfragen entgegen, die Geschäftslogik greift mit Drizzle auf die
+Datenbank zu.
 
-Die Anwendung ist in Schichten aufgeteilt: Router (REST und GraphQL) nehmen
-Requests entgegen, validieren sie und rufen den fachlichen Service auf; der
-Service kapselt die Geschäftslogik und den Datenbankzugriff über Drizzle.
-Quer dazu liegen Security (Keycloak), Mail-Versand, Monitoring und Logging.
+.Komponentendiagramm
+[plantuml,komponenten,svg]
+----
+include::komponenten.plantuml[]
+----
 
-plantuml::komponenten.plantuml[]
+=== Die REST-Schnittstelle
 
-== Datenmodell
+Gelesen wird mit `GET /gast/{id}`, mit `GET /gast` und Query-Parametern oder mit
+`QUERY /gast` und den Suchparametern im Body. Die Antwort zu
+einer ID enthält die Version als ETag. Jeder Zugriff braucht im Header `Authorization`
+einen Token, ohne ihn ist die Antwort 401, ohne passende Rolle 403.
+
+.Router für Lesezugriffe an der REST-Schnittstelle
+[plantuml,gast-router,svg]
+----
+include::gast-router.plantuml[]
+----
+
+Beim Neuanlegen werden die Daten mit Zod geprüft und die E-Mail-Adresse muss frei sein.
+
+."Sequenzdiagramm" für das Neuanlegen
+[plantuml,sequenzdiagramm,svg]
+----
+include::sequenzdiagramm.plantuml[]
+----
+
+Geändert wird mit `PUT` und der Version im Header `If-Match` (optimistische
+Synchronisation), gelöscht mit `DELETE`.
+
+.Router für Schreibzugriffe an der REST-Schnittstelle
+[plantuml,gast-write-router,svg]
+----
+include::gast-write-router.plantuml[]
+----
+
+=== Die GraphQL-Schnittstelle
+
+Unter `/graphql` gibt es die Queries `gast` und `gaeste` sowie die Mutationen
+`create`, `update`, `delete` und `token`. Die Queries brauchen die Rolle `gast` oder
+`admin`, die ersten drei Mutationen die Rolle `admin`.
+
+=== Die Geschäftslogik
+
+Die Funktionen zum Lesen liefern DTOs und werfen `NotFoundError`, wenn es nichts gibt.
+
+."GastService" von der Geschäftslogik
+[plantuml,GastService,svg]
+----
+include::GastService.plantuml[]
+----
+
+Beim Schreiben werden Gast, Adresse und Buchungen in einer Transaktion gespeichert.
+
+."GastWriteService" von der Geschäftslogik
+[plantuml,GastWriteService,svg]
+----
+include::GastWriteService.plantuml[]
+----
+
+=== ER-Diagramm
 
 Ein Gast hat genau eine Adresse und beliebig viele Buchungen.
 
-plantuml::ER-Diagramm.plantuml[]
+.ER-Diagramm
+[plantuml,ER-Diagramm,svg]
+----
+include::ER-Diagramm.plantuml[]
+----
 
-== Ablauf: Gast anlegen
+== Betrieb
 
-Als Beispiel für den Ablauf einer Anfrage durch die Schichten zeigt das
-folgende Sequenzdiagramm das Anlegen eines neuen Gastes per `POST /gast`,
-inklusive der Prüfung auf eine bereits vergebene E-Mail-Adresse und dem
-Versand der Willkommensmail.
+`GET /admin/health/liveness` zeigt, dass der Server läuft,
+`GET /admin/health/readiness` prüft zusätzlich die Datenbank und liefert bei Ausfall
+503. `GET /prometheus` stellt Metriken für Prometheus und Grafana bereit.
 
-plantuml::sequenzdiagramm.plantuml[]
+== Programmierrichtlinien für TypeScript
 
-== Domain Storytelling
+Für die Programmierung mit *TypeScript* sind folgende Styleguides empfehlenswert:
 
-Fachlich beschreibt das folgende Domain Story den Ablauf einer
-Zimmerbuchung aus Sicht von Gast und Rezeption.
+[horizontal]
+_E-Book zu TypeScript_:: https://github.com/gibbok/typescript-book
+_Google_:: https://google.github.io/styleguide/tsguide.html
+_Microsoft_:: https://github.com/Microsoft/TypeScript/wiki/Coding-guidelines
 
-plantuml::domain-storytelling.plantuml[]
+Ebenfalls empfehlenswert sind https://github.com/nodeshift/nodejs-reference-architecture
+und https://github.com/goldbergyoni/nodebestpractices.

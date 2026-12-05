@@ -58,7 +58,7 @@
     "tsc": "tsc --pretty",
     "tsrs": "tsrs --pretty",
     "posttsc": "pnpm run copy-resources",
-    "typedoc": "typedoc src"
+    "typedoc": "pnpm --package=typedoc@0.28.20 --package=typescript@6.0.3 dlx typedoc"
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",
@@ -100,7 +100,6 @@
     "oxlint": "1.96.0",
     "tsrs": "0.23.0-ts7.1.0-beta",
     "tsx": "4.23.15",
-    "typedoc": "0.28.20",
     "typescript": "7.1.0-beta",
     "vite": "8.4.0",
     "vitest": "5.1.2"

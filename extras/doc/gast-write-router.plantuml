@@ -1,0 +1,41 @@
+' Preview durch <Alt>d
+
+@startuml Router fuer Schreibzugriffe
+
+interface Promise<T>
+
+package hono {
+  class Context<E, P, I>
+  object rolesRequired <<middleware>>
+}
+
+package gast {
+  package service {
+    class GastWriteService << control >>
+  }
+
+  package router #DDDDDD {
+    object "post('/', rolesRequired('admin'), handler)" as post <<function>>
+    object "put('/:id', rolesRequired('admin'), handler)" as put <<function>>
+    object "delete('/:id', rolesRequired('admin'), handler)" as del <<function>>
+
+    post .down[hidden].> put
+    put .down[hidden].> del
+    post .right.> Context
+    post .up.> Promise
+    post .down.> GastWriteService
+    post .left.> rolesRequired
+    put .right.> Context
+    put .up.> Promise
+    put .down.> GastWriteService
+    put .left.> rolesRequired
+    del .right.> Context
+    del .up.> Promise
+    del .down.> GastWriteService
+    del .left.> rolesRequired
+  }
+}
+
+hide empty members
+
+@enduml

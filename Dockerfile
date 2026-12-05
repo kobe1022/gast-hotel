@@ -19,7 +19,7 @@ WORKDIR /app
 
 RUN npm install --global pnpm@${PNPM_VERSION}
 
-# pnpm-workspace.yaml gehoert dazu: die "overrides" stehen auch im Lockfile
+# pnpm-workspace.yaml gehoert dazu: darin stehen die Einstellungen fuer pnpm
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 

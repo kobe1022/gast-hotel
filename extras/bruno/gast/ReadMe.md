@@ -21,30 +21,37 @@ Certificate_ eingetragen werden.
 | Ordner                     | Inhalt                                                           |
 | -------------------------- | ---------------------------------------------------------------- |
 | `Admin/Health`             | Liveness und Readiness                                           |
+| `Admin/Prometheus`         | Metriken fuer Prometheus                                         |
 | `REST/Suche mit ID`        | GET mit ID: 200 mit ETag, 304 mit If-None-Match, 404             |
 | `REST/Suche mit Queryparameter` | GET mit Suchparametern und Paging                           |
+| `REST/Suche mit QUERY-Methode` | QUERY mit Suchparametern im Body, 400, 401, 404             |
 | `REST/Neuanlegen`          | POST: 201 mit Location-Header, 422 bei ungültigen Daten, 400     |
 | `REST/Aendern`             | PUT mit If-Match: 204, 412 (alte Version), 428 (ohne If-Match), 422 |
 | `REST/Loeschen`            | DELETE: immer 204                                                |
+| `REST/Zugriff als gast`    | Lesen erlaubt, Schreiben und Loeschen 403                        |
 | `Dev`                      | Testdaten neu laden                                              |
 | `Keycloak`                 | Access Token direkt von Keycloak                                 |
 | `Anmeldung`                | Token ueber den eigenen Server, gueltig und ungueltig            |
-| `GraphQL/Query`            | Gast mit ID, Suche, Fehlerfaelle                                 |
+| `GraphQL/Query`            | Gast mit ID, Suche, Fehlerfaelle, ohne Token                     |
 | `GraphQL/Token`            | Tokens fuer `admin` und `gast`                                   |
-| `GraphQL/Mutation admin`   | Neuanlegen, ungueltige Daten, ohne und mit falschem Token        |
-| `GraphQL/Mutation gast`    | Neuanlegen ist verboten                                          |
+| `GraphQL/Mutation admin`   | Neuanlegen, Aendern, Loeschen, ungueltige Daten, falscher Token  |
+| `GraphQL/Mutation gast`    | Neuanlegen, Aendern und Loeschen sind verboten                   |
 
-Die Aufrufe zu Prometheus kommen mit der jeweiligen Aufgabe hinzu.
+Die Aufrufe im Ordner `REST` holen sich mit OAuth 2 selbst einen Token als `admin`
+direkt von Keycloak (Einstellung in `REST/folder.yml`), ebenso `Dev`. In
+`REST/Zugriff als gast` meldet sich `lbecker` an. Aufrufe ohne `auth` pruefen den
+Zugriffsschutz (401).
 
-Fuer den Ordner `Keycloak` steht das Client Secret in der Datei `.env` in diesem
-Verzeichnis (wird nicht eingecheckt): `CLIENT_SECRET=...`
+Dafuer und fuer den Ordner `Keycloak` steht das Client Secret in der Datei `.env` in
+diesem Verzeichnis (wird nicht eingecheckt): `CLIENT_SECRET=...`
 
 ## Reihenfolge und Testdaten
 
 Die Aufrufe in `REST/Aendern` und `REST/Loeschen` verändern die Daten: Nach `Gast 20
 aendern` hat der Gast die Version 1, nach `Gast 70 loeschen` gibt es diesen Gast nicht
-mehr. Vor einem weiteren Durchlauf deshalb `Dev/DB neu laden` aufrufen. Bei einem
-Durchlauf der ganzen Collection geschieht das am Ende automatisch. Der Server muss dafür
+mehr. Auch die Mutationen in `GraphQL/Mutation admin` ändern Daten. Vor einem weiteren
+Durchlauf deshalb `Dev/DB neu laden` aufrufen. Bei einem Durchlauf der ganzen Collection
+geschieht das nach den REST-Aufrufen, aber nicht nach GraphQL. Der Server muss dafür
 mit `NODE_ENV=development` laufen und `populate = true` im Abschnitt `[db]` von
 `src/config/config.toml` haben.
 

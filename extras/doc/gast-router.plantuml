@@ -1,0 +1,42 @@
+' Preview durch <Alt>d
+
+@startuml Router fuer Lesezugriffe
+
+interface Promise<T>
+
+package hono {
+  class Context<E, P, I>
+  object rolesRequired <<middleware>>
+}
+
+package gast {
+  package service {
+    class GastService << control >>
+  }
+
+  package router #DDDDDD {
+    object "get('/:id', rolesRequired('gast', 'admin'), handler)" as getById <<function>>
+    object "get('/', rolesRequired('gast', 'admin'), handler)" as get <<function>>
+
+    object "query('/', rolesRequired('gast', 'admin'), handler)" as query <<function>>
+
+    getById .down[hidden].> get
+    get .down[hidden].> query
+    query .right.> Context
+    query .up.> Promise
+    query .down.> GastService
+    query .left.> rolesRequired
+    getById .right.> Context
+    getById .up.> Promise
+    getById .down.> GastService
+    getById .left.> rolesRequired
+    get .right.> Context
+    get .up.> Promise
+    get .down.> GastService
+    get .left.> rolesRequired
+  }
+}
+
+hide empty members
+
+@enduml
