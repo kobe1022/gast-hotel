@@ -1,48 +1,44 @@
-# Monitoring mit Prometheus und Grafana
-
-Aaron Stief
+# Hinweise zum Monitoring mit Prometheus und Grafana
 
 ## Inhalt
 
-- [Voraussetzung](#voraussetzung)
-- [Start](#start)
+- [Vorbereitung](#vorbereitung)
+- [Server-Endpunkt für Prometheus](#server-endpunkt-für-prometheus)
 - [Prometheus](#prometheus)
 - [Grafana](#grafana)
 
-## Voraussetzung
+## Vorbereitung
 
-Der Appserver muss bereits als Container laufen, siehe
-`extras/compose/gast/ReadMe.md`. Das Netzwerk `acme-network` wird von dort
-benutzt und hier nur noch angebunden (`external: true`).
-
-## Start
+Das Verzeichnis `extras\compose\prometheus-grafana\prometheus-data` muss existieren, und
+im Verzeichnis `extras\compose\prometheus-grafana` muss die _leere_ Datei `grafana.db`
+angelegt sein. `grafana.db` und der Inhalt von `prometheus-data` werden nicht
+eingecheckt:
 
 ```shell
-    # Windows
     cd extras\compose\prometheus-grafana
-    # macOS
-    cd extras/compose/prometheus-grafana
-
+    New-Item grafana.db
     docker compose up
 ```
 
+Der Appserver läuft entweder mit `pnpm start` auf dem Rechner oder als Container
+(`extras/compose/gast`). Mit `node scripts/generate-load.mts` werden laufend Anfragen
+erzeugt.
+
+## Server-Endpunkt für Prometheus
+
+`https://localhost:3000/prometheus` liefert die Metriken: Standardwerte (CPU, Speicher),
+`http_requests_total` und `http_request_duration_seconds` je Methode, Pfad und
+Statuscode.
+
 ## Prometheus
 
-Der Server exportiert unter `/metrics` seine Metriken (Standard-Metriken wie
-CPU und Speicher sowie `http_request_duration_seconds` für Anfragen und
-Antwortzeiten, je Methode, Pfad und Statuscode). Prometheus holt sie alle 5
-Sekunden von `https://gast:3000/metrics` ab (selbstsigniertes Zertifikat,
-deshalb `insecure_skip_verify`).
-
-Oberfläche: <http://localhost:9090>. Unter "Status" > "Targets" sieht man, ob
-der Server erreichbar ist.
+Unter <http://localhost:9090> z.B. den Ausdruck `http_request_duration_seconds_bucket`
+ausführen. Ob der Appserver erreicht wird, zeigt <http://localhost:9090/targets>.
 
 ## Grafana
 
-Oberfläche: <http://localhost:3001>, Anmeldung `admin`/`admin` (nur für die
-lokale Demo, siehe `GF_SECURITY_ADMIN_PASSWORD` in `compose.yml`).
-
-Die Datenquelle (Prometheus) und ein Dashboard "gast-hotel" mit Anfragen pro
-Sekunde sowie durchschnittlicher und 95%-Antwortzeit werden beim Start
-automatisch eingerichtet (`grafana-datasources/`, `grafana-dashboards/`), es
-sind keine manuellen Schritte in der Oberfläche nötig.
+Unter <http://localhost:3333> ist keine Anmeldung nötig (anonym mit der Rolle `Admin`,
+deshalb nur auf dem eigenen Rechner erreichbar). Die Datenquelle Prometheus und das
+Dashboard _gast-hotel_ mit Anfragen pro Sekunde sowie durchschnittlicher und
+95%-Antwortzeit werden beim Start eingerichtet. Weitere Dashboards kann man importieren,
+z.B. mit der ID `11159` (Node.js Application Dashboard).

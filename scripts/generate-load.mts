@@ -1,99 +1,42 @@
 /**
- * Erzeugt viele Gaeste per REST-Schnittstelle, damit das "Suche"-Szenario im
- * Lasttest (test/lasttest/script.ts) auf einer realistischen Datenmenge
- * sucht statt auf den paar Gaesten aus den Seed-CSVs (#49).
- *
- * Aufruf: node scripts/generate-load.mts [Anzahl]
- * Umgebungsvariablen: BASE_URL, LOAD_USERNAME, LOAD_PASSWORD
- * @packageDocumentation
+ * Last fuer das Monitoring erzeugen: fortlaufend Gaeste anhand der ID lesen.
+ * Aufruf: node scripts/generate-load.mts   (Ende mit <Strg>c)
  */
 
-import { randomInt, randomUUID } from 'node:crypto';
-import process from 'node:process';
+import { env } from 'node:process';
+import { setTimeout as sleep } from 'node:timers/promises';
 
-process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
+const SLEEP_IN_MILLIS = 50;
+// IDs aus den Testdaten
+const IDS = ['1', '20', '30', '40', '50'];
+const baseURL = 'https://localhost:3000';
 
-const STANDARD_ANZAHL = 500;
-const GLEICHZEITIG = 5;
-const OK = 200;
-const CREATED = 201;
+// selbst-signiertes Zertifikat ignorieren
+// https://github.com/orgs/nodejs/discussions/44038
+env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
 
-const baseURL = process.env['BASE_URL'] ?? 'https://localhost:3000';
-const username = process.env['LOAD_USERNAME'] ?? 'admin';
-const password = process.env['LOAD_PASSWORD'] ?? 'p';
-const anzahl = Number.parseInt(process.argv[2] ?? '', 10) || STANDARD_ANZAHL;
+// GET braucht einen Token
+const tokenResponse = await fetch(`${baseURL}/auth/token`, {
+    method: 'QUERY',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'admin', password: 'p' }),
+});
+if (!tokenResponse.ok) {
+    throw new Error(`Anmeldung fehlgeschlagen: Status ${tokenResponse.status}`);
+}
+const { access_token } = (await tokenResponse.json()) as { access_token: string };
 
-const vornamen = ['Anna', 'Ben', 'Clara', 'David', 'Emma', 'Felix', 'Greta', 'Hannes'];
-const nachnamen = ['Becker', 'Fischer', 'Hoffmann', 'Koch', 'Nagel', 'Schulz', 'Wolf', 'Zimmer'];
-const orte = ['Karlsruhe', 'Augsburg', 'Stuttgart', 'München', 'Berlin', 'Hamburg', 'Köln'];
+const options: RequestInit = {
+    headers: { Accept: 'application/json', Authorization: `Bearer ${access_token}` },
+};
 
-const zufallAus = <T,>(liste: readonly T[]): T => {
-    const element = liste[randomInt(liste.length)];
-    if (element === undefined) {
-        throw new Error('Leere Liste');
+for (let index = 0; ; index++) {
+    const id = IDS[index % IDS.length];
+
+    const response = await fetch(`${baseURL}/gast/${id}`, options); // oxlint-disable-line no-await-in-loop
+    if (response.status !== 200) {
+        console.error(`Fehler bei id=${id}: Status ${response.status}`);
     }
-    return element;
-};
 
-const USERNAME_LAENGE = 8;
-const MAX_TREUESTUFE_EXKLUSIV = 6;
-const MIN_TREUESTUFE = 1;
-const MUENZWURF = 2;
-
-const neuerGast = () => {
-    const vorname = zufallAus(vornamen);
-    const nachname = zufallAus(nachnamen);
-    return {
-        vorname,
-        nachname,
-        email: `${vorname}.${nachname}.${randomUUID()}@example.com`.toLowerCase(),
-        treuestufe: randomInt(MIN_TREUESTUFE, MAX_TREUESTUFE_EXKLUSIV),
-        hasNewsletter: randomInt(MUENZWURF) === 1,
-        geburtsdatum: '1990-01-31',
-        username: `last${randomUUID().slice(0, USERNAME_LAENGE)}`,
-        adresse: { plz: '76133', ort: zufallAus(orte) },
-        buchungen: [],
-    };
-};
-
-const login = async (): Promise<string> => {
-    const response = await fetch(`${baseURL}/auth/token`, {
-        method: 'QUERY',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-    });
-    if (response.status !== OK) {
-        throw new Error(`Anmeldung fehlgeschlagen: Status ${response.status}`);
-    }
-    const { access_token: accessToken } = (await response.json()) as { access_token: string };
-    return accessToken;
-};
-
-const anlegen = async (accessToken: string): Promise<boolean> => {
-    const response = await fetch(`${baseURL}/gast`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-        body: JSON.stringify(neuerGast()),
-    });
-    return response.status === CREATED;
-};
-
-const main = async () => {
-    console.log(`Anmeldung bei ${baseURL} als ${username} ...`);
-    const accessToken = await login();
-
-    console.log(`Lege ${anzahl} Gaeste an ...`);
-    let erfolgreich = 0;
-    for (let start = 0; start < anzahl; start += GLEICHZEITIG) {
-        const stapelGroesse = Math.min(GLEICHZEITIG, anzahl - start);
-        // oxlint-disable-next-line no-await-in-loop
-        const ergebnisse = await Promise.all(
-            Array.from({ length: stapelGroesse }, async () => await anlegen(accessToken)),
-        );
-        erfolgreich += ergebnisse.filter(Boolean).length;
-        console.log(`${start + stapelGroesse}/${anzahl} angefragt, ${erfolgreich} angelegt`);
-    }
-    console.log(`Fertig: ${erfolgreich} von ${anzahl} Gaesten angelegt.`);
-};
-
-await main();
+    await sleep(SLEEP_IN_MILLIS); // oxlint-disable-line no-await-in-loop
+}

@@ -1,14 +1,14 @@
 /**
- * Das Modul besteht aus dem Router, der die Metriken fuer Prometheus bereitstellt.
+ * Das Modul besteht aus dem Router für die Metriken für Prometheus.
  * @packageDocumentation
  */
 
 import { Hono } from 'hono';
-import { register } from './prometheus-metrics.mts';
+import { register } from '@prometheus-io/client';
 
 export const prometheusRouter = new Hono();
 
 prometheusRouter.get('/', async (c) => {
-    c.header('Content-Type', register.contentType);
-    return c.body(await register.metrics());
+    const text = await register.metrics();
+    return c.text(text, 200, { 'Content-Type': register.contentType });
 });

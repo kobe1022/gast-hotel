@@ -27,6 +27,11 @@ src/config/tls/key.pem
 src/config/tls/certificate.crt
 extras/bruno/gast/environments/*.local.yml
 
+# Daten von Prometheus und Grafana
+extras/compose/prometheus-grafana/prometheus-data/*
+!extras/compose/prometheus-grafana/prometheus-data/.gitkeep
+extras/compose/prometheus-grafana/grafana.db
+
 # Logs
 log
 logs

@@ -1,0 +1,26 @@
+info:
+  name: Metrics
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{prometheusUrl}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('Statuscode 200', () => {
+          expect(res.getStatus()).to.equal(200);
+        });
+        test('Body ueberpruefen', () => {
+          expect(res.getBody()).to.contain('http_requests_total');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

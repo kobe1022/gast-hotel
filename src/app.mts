@@ -31,11 +31,11 @@ import { getLogger } from './logger/logger.mts';
 import { graphqlApp } from './gast/graphql/graphql-app.mts';
 import { healthRouter } from './admin/health-router.mts';
 import { paths } from './config/paths.mts';
-import { prometheusMiddleware } from './monitoring/prometheus-middleware.mts';
 import { prometheusRouter } from './monitoring/prometheus-router.mts';
 import { requestLogger } from './logger/request-logger.mts';
 import { responseTime } from './logger/response-time.mts';
 import { secureHeaders } from 'hono/secure-headers';
+import { trackMetrics } from './monitoring/prometheus-metrics.mts';
 
 /**
  * Web-Applikation mit Hono. https://e18e.dev/docs/replacements/express#hono
@@ -48,7 +48,7 @@ const logger = getLogger('app');
 // M i d d l e w a r e
 // -----------------------------------------------------------------------------
 app.use(responseTime);
-app.use(prometheusMiddleware);
+app.use(trackMetrics);
 if (logger.isLevelEnabled('debug')) {
     app.use(requestLogger);
 }
@@ -63,7 +63,7 @@ app.route(paths.gast, gastWriteRouter);
 app.route(paths.health, healthRouter);
 app.route(paths.dev, devRouter);
 app.route(paths.auth, authRouter);
-app.route(paths.metrics, prometheusRouter);
+app.route(paths.prometheus, prometheusRouter);
 // Yoga baut eine Hono-App mit Basispfad "/graphql"
 app.route('/', graphqlApp);
 

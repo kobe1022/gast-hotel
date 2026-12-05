@@ -9,5 +9,5 @@ export const paths = {
     auth: '/auth',
     token: '/token',
     me: '/me',
-    metrics: '/metrics',
+    prometheus: '/prometheus',
 } as const;
