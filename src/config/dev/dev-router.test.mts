@@ -12,6 +12,24 @@ vi.mock(import('./db-populate.mts'), () => {
     return { populate: populateMock };
 });
 
+const { verifyMock } = vi.hoisted(() => {
+    return { verifyMock: vi.fn<(token: string) => Promise<unknown>>() };
+});
+vi.mock(
+    import('../../security/token-verify.mts'),
+    () =>
+        ({
+            verifyToken: verifyMock,
+        }) as unknown as typeof import('../../security/token-verify.mts'),
+);
+
+const rolle = (name: string) => {
+    return { resource_access: { 'python-client': { roles: [name] } } };
+};
+const mitToken = { method: 'POST', headers: { Authorization: 'Bearer a.b.c' } };
+const UNAUTHORIZED = 401;
+const FORBIDDEN = 403;
+
 const OK = 200;
 const NOT_FOUND = 404;
 
@@ -21,13 +39,37 @@ describe('POST /dev/db_populate', () => {
     });
 
     test('200 und die DB wird neu geladen', async () => {
+        // given
+        verifyMock.mockResolvedValueOnce(rolle('admin'));
+
         // when
-        const response = await app.request('/dev/db_populate', { method: 'POST' });
+        const response = await app.request('/dev/db_populate', mitToken);
 
         // then
         expect(response.status).toBe(OK);
         await expect(response.json()).resolves.toStrictEqual({ db_populate: 'ok' });
         expect(populateMock).toHaveBeenCalledOnce();
+    });
+
+    test('401 ohne Token', async () => {
+        // when
+        const response = await app.request('/dev/db_populate', { method: 'POST' });
+
+        // then
+        expect(response.status).toBe(UNAUTHORIZED);
+        expect(populateMock).not.toHaveBeenCalled();
+    });
+
+    test('403 mit der Rolle gast', async () => {
+        // given
+        verifyMock.mockResolvedValueOnce(rolle('gast'));
+
+        // when
+        const response = await app.request('/dev/db_populate', mitToken);
+
+        // then
+        expect(response.status).toBe(FORBIDDEN);
+        expect(populateMock).not.toHaveBeenCalled();
     });
 
     test('404 bei GET', async () => {

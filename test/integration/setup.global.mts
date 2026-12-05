@@ -1,3 +1,4 @@
+import { authHeaders, getToken } from './rest/token.mts';
 import { client } from './rest/client.mts';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { startMockKeycloak } from './mock-keycloak.mts';
@@ -8,7 +9,8 @@ const intervalMillis = 500;
 let mockKeycloak: Awaited<ReturnType<typeof startMockKeycloak>> | undefined;
 
 const reload = async () => {
-    const { status } = await client.post('/dev/db_populate');
+    const headers = authHeaders(await getToken('admin', 'p'));
+    const { status } = await client.post('/dev/db_populate', undefined, { headers });
     if (status !== 200) {
         throw new Error(`Die Testdaten wurden nicht neu geladen: Status ${status}`);
     }

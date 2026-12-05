@@ -1,0 +1,27 @@
+info:
+  name: Gast 60 ohne Token loeschen
+  type: http
+  seq: 20
+
+http:
+  method: DELETE
+  url: "{{restUrl}}/:id"
+  params:
+    - name: id
+      value: "60"
+      type: path
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 401
+    - expression: res.headers['content-type']
+      operator: contains
+      value: application/problem+json
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

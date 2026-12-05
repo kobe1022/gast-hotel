@@ -1,0 +1,11 @@
+info:
+  name: Suche mit QUERY-Methode
+  type: folder
+  seq: 7
+
+request:
+  auth: inherit
+
+docs:
+  content: Suche mit der HTTP-Methode QUERY, die Suchparameter stehen im Body.
+  type: text/markdown

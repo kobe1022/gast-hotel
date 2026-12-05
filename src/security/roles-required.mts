@@ -4,34 +4,49 @@
  * @packageDocumentation
  */
 
+import { type TokenVariables, getTokenPayload } from './token-required.mts';
 import { ForbiddenError } from './errors.mts';
 import { type JWTPayload } from 'jose';
-import { type TokenVariables } from './token-required.mts';
 import { createMiddleware } from 'hono/factory';
+import { getLogger } from '../logger/logger.mts';
 import { keycloak } from './keycloak-config.mts';
+
+const logger = getLogger('security/roles-required');
 
 /** Rollen des Clients in Keycloak. */
 type Rolle = 'admin' | 'gast';
 
-// die Rollen stehen im Token bei resource_access.<Client>.roles
+// Rollen aus der Payload des verifizierten JWTs extrahieren:
+// { ..., "resource_access": { "python-client": { "roles": ["admin"] } } }
 const getRollen = (payload: JWTPayload): readonly string[] => {
     const access = payload['resource_access'] as
         | Record<string, { roles?: unknown } | undefined>
         | undefined;
     const roles = access?.[keycloak.clientId]?.roles;
-    return Array.isArray(roles) ? (roles as string[]) : [];
+    if (!Array.isArray(roles)) {
+        throw new ForbiddenError('Keine Rolle im Token enthalten');
+    }
+    logger.debug('getRollen: roles=%o', roles);
+    return roles as string[];
 };
 
 /**
- * Middleware für Hono: Nach {@linkcode tokenRequired} braucht der Access Token
- * mindestens eine der angegebenen Rollen, sonst ist die Antwort 403.
- * @param rollen Rollen, von denen mindestens eine vorhanden sein muss
+ * Middleware: mindestens eine der geforderten Rollen muss im Token enthalten sein.
+ * Prüft den JWT hinsichtlich Signatur, Aussteller, Audience, Ablauf und Rollen.
+ * @param roles Rollen als einzelne String-Argumente
  */
-export const rolesRequired = (...rollen: Rolle[]) =>
+export const rolesRequired = (...roles: Rolle[]) =>
     createMiddleware<{ Variables: TokenVariables }>(async (c, next) => {
-        const vorhandeneRollen = getRollen(c.var.tokenPayload);
-        if (!rollen.some((rolle) => vorhandeneRollen.includes(rolle))) {
+        // Token aus dem Request Header extrahieren und verifizieren
+        const payload = await getTokenPayload(c.req.header('Authorization'));
+
+        // Ist eine der erforderlichen Rollen in der Payload vorhanden?
+        const rollenToken = getRollen(payload);
+        if (!roles.some((role) => rollenToken.includes(role))) {
             throw new ForbiddenError('Erforderliche Rolle nicht vorhanden');
         }
+
+        // Payload fuer evtl. spaetere Verarbeitung im Context puffern
+        c.set('tokenPayload', payload);
         await next(); // oxlint-disable-line node/callback-return
     });

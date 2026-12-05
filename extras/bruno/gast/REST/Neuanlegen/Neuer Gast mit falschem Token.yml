@@ -1,0 +1,43 @@
+info:
+  name: Neuer Gast mit falschem Token
+  type: http
+  seq: 21
+
+http:
+  method: POST
+  url: "{{restUrl}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "vorname": "Anna",
+        "nachname": "Neumann",
+        "email": "zugriff@acme.de",
+        "treuestufe": 2,
+        "hasNewsletter": true,
+        "geburtsdatum": "1992-03-15",
+        "username": "zugriff",
+        "adresse": { "plz": "76133", "ort": "Karlsruhe" },
+        "buchungen": []
+      }
+  auth:
+    type: bearer
+    token: FALSCHER_TOKEN
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 401
+    - expression: res.headers['content-type']
+      operator: contains
+      value: application/problem+json
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

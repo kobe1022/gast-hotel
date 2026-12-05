@@ -1,0 +1,33 @@
+info:
+  name: E-Mail
+  type: http
+  seq: 3
+
+http:
+  method: QUERY
+  url: "{{restUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      { "email": "lena.becker@acme.de" }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 200
+    - expression: res.body.content[0].id
+      operator: eq
+      value: 20
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

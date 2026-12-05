@@ -8,6 +8,7 @@ import { getConfig } from '../config.mts';
 import { getLogger } from '../../logger/logger.mts';
 import { isPopulateAllowed } from './populate-allowed.mts';
 import { populate } from './db-populate.mts';
+import { rolesRequired } from '../../security/roles-required.mts';
 
 const logger = getLogger('dev-router');
 
@@ -17,7 +18,7 @@ const allowed = isPopulateAllowed(config.server.nodeEnv, config.db.populate);
 export const devRouter = new Hono();
 
 // Ausserhalb der Entwicklung gibt es den Endpunkt nicht
-devRouter.post('/db_populate', async (c) => {
+devRouter.post('/db_populate', rolesRequired('admin'), async (c) => {
     if (!allowed) {
         return c.notFound();
     }

@@ -1,0 +1,29 @@
+info:
+  name: Zugriff als gast
+  type: folder
+  seq: 6
+
+request:
+  auth:
+    type: oauth2
+    flow: resource_owner_password_credentials
+    accessTokenUrl: "{{oidcTokenUrl}}"
+    credentials:
+      clientId: python-client
+      clientSecret: "{{process.env.CLIENT_SECRET}}"
+      placement: body
+    resourceOwner:
+      username: lbecker
+      password: p
+    tokenConfig:
+      id: gast
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: true
+      autoRefreshToken: false
+
+docs:
+  content: Die Rolle `gast` darf lesen, aber nicht anlegen, ändern oder löschen.
+  type: text/markdown

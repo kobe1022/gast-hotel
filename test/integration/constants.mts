@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
 export const baseURL = 'https://localhost:3000';
+export const graphqlURL = `${baseURL}/graphql`;
+
+export const GRAPHQL_RESPONSE_JSON = 'application/graphql-response+json';
+export const BEARER = 'Bearer';
 
 // Testdaten aus extras/compose/postgres/init/gast/csv, siehe src/config/dev/db-populate.mts
 export const gastIdVorhanden = 20;

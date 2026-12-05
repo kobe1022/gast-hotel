@@ -1,0 +1,28 @@
+info:
+  name: Loeschen ist verboten
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{restUrl}}/:id"
+  params:
+    - name: id
+      value: "60"
+      type: path
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 403
+    - expression: res.headers['content-type']
+      operator: contains
+      value: application/problem+json
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,23 @@
+info:
+  name: DB neu laden ohne Token
+  type: http
+  seq: 20
+
+http:
+  method: POST
+  url: "{{baseUrl}}/dev/db_populate"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 401
+    - expression: res.headers['content-type']
+      operator: contains
+      value: application/problem+json
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -26,11 +26,11 @@ const UNAUTHORIZED = 401;
 
 type TestUser = { readonly password: string; readonly roles: string[] };
 
-const adminUser: TestUser = { password: 'admin-test', roles: ['admin'] };
-const gastUser: TestUser = { password: 'gast-test', roles: ['gast'] };
-const testUsers: Record<string, TestUser> = { admin: adminUser, gast: gastUser };
-
-export const adminCredentials = { username: 'admin', password: adminUser.password };
+// dieselben Benutzer wie im Realm von Keycloak
+const testUsers: Record<string, TestUser> = {
+    admin: { password: 'p', roles: ['admin'] },
+    lbecker: { password: 'p', roles: ['gast'] },
+};
 
 const erzeugeZertifikat = async () => {
     const dir = await mkdtemp(join(tmpdir(), 'mock-keycloak-'));
