@@ -1,8 +1,17 @@
-import { type CreatePayload, type GastNeuInput, toID } from './types.mts';
+import {
+    type CreatePayload,
+    type DeletePayload,
+    type GastNeuInput,
+    type GastUpdateInput,
+    type UpdatePayload,
+    toID,
+} from './types.mts';
+import { GastNeuSchema, GastUpdateSchema } from '../validation/gast-validation.mts';
 import { createError, toGraphQLError } from './errors.mts';
-import { GastNeuSchema } from '../validation/gast-validation.mts';
+import { deleteFn, insert, update } from '../service/gast-write-service.mts';
+import { NotFoundError } from '../service/errors.mts';
 import { getLogger } from '../../logger/logger.mts';
-import { insert } from '../service/gast-write-service.mts';
+import { parseId } from '../service/parse-id.mts';
 import { token } from '../../security/keycloak-service.mts';
 
 const logger = getLogger('mutation-handler');
@@ -18,6 +27,41 @@ export const createHandler = async (input: GastNeuInput): Promise<CreatePayload>
         const id = await insert(gastNeu);
         logger.debug('createHandler: id=%d', id);
         return { id: toID(id) };
+    } catch (err) {
+        throw toGraphQLError(err);
+    }
+};
+
+// -----------------------------------------------------------------------------
+// A e n d e r n
+// -----------------------------------------------------------------------------
+export const updateHandler = async (input: GastUpdateInput): Promise<UpdatePayload> => {
+    logger.debug('updateHandler: input=%o', input);
+    try {
+        const { id, version, ...daten } = input;
+        const idNumber = parseId(id);
+        if (idNumber === undefined) {
+            throw new NotFoundError(`Kein Gast mit ID ${id}`);
+        }
+        const gast = GastUpdateSchema.parse({ ...daten, homepage: input.homepage ?? undefined });
+        const neueVersion = await update(idNumber, gast, `"${version}"`);
+        return { version: neueVersion };
+    } catch (err) {
+        throw toGraphQLError(err);
+    }
+};
+
+// -----------------------------------------------------------------------------
+// L o e s c h e n
+// -----------------------------------------------------------------------------
+export const deleteHandler = async (id: string): Promise<DeletePayload> => {
+    logger.debug('deleteHandler: id=%s', id);
+    try {
+        const idNumber = parseId(id);
+        if (idNumber === undefined) {
+            return { success: false };
+        }
+        return { success: await deleteFn(idNumber) };
     } catch (err) {
         throw toGraphQLError(err);
     }

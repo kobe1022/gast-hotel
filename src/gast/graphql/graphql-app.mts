@@ -1,7 +1,7 @@
 // Yoga wird auch bei Elysia genutzt: https://elysiajs.com/plugins/graphql-yoga
 
-import { type GastNeuInput, type SuchParameterInput } from './types.mts';
-import { createHandler, tokenHandler } from './mutation-handler.mts';
+import { type GastNeuInput, type GastUpdateInput, type SuchParameterInput } from './types.mts';
+import { createHandler, deleteHandler, tokenHandler, updateHandler } from './mutation-handler.mts';
 import { createSchema, createYoga } from 'graphql-yoga';
 import { gaesteHandler, gastHandler } from './query-handler.mts';
 import { Hono } from 'hono';
@@ -18,9 +18,18 @@ type GraphqlContext = {
 // -----------------------------------------------------------------------------
 const resolvers = {
     Query: {
-        gast: async (_: unknown, { id }: { id: string }) => await gastHandler(id),
-        gaeste: async (_: unknown, { input }: { input?: SuchParameterInput | null }) =>
-            await gaesteHandler(input),
+        gast: async (_: unknown, { id }: { id: string }, { request }: GraphqlContext) => {
+            await rolesRequired(request, 'gast', 'admin');
+            return await gastHandler(id);
+        },
+        gaeste: async (
+            _: unknown,
+            { input }: { input?: SuchParameterInput | null },
+            { request }: GraphqlContext,
+        ) => {
+            await rolesRequired(request, 'gast', 'admin');
+            return await gaesteHandler(input);
+        },
     },
     Mutation: {
         create: async (
@@ -30,6 +39,18 @@ const resolvers = {
         ) => {
             await rolesRequired(request, 'admin');
             return await createHandler(input);
+        },
+        update: async (
+            _: unknown,
+            { input }: { input: GastUpdateInput },
+            { request }: GraphqlContext,
+        ) => {
+            await rolesRequired(request, 'admin');
+            return await updateHandler(input);
+        },
+        delete: async (_: unknown, { id }: { id: string }, { request }: GraphqlContext) => {
+            await rolesRequired(request, 'admin');
+            return await deleteHandler(id);
         },
         token: async (_: unknown, args: { username: string; password: string }) =>
             await tokenHandler(args),

@@ -4,8 +4,26 @@ info:
   seq: 1
 
 request:
-  auth: inherit
+  auth:
+    type: oauth2
+    flow: resource_owner_password_credentials
+    accessTokenUrl: "{{oidcTokenUrl}}"
+    credentials:
+      clientId: python-client
+      clientSecret: "{{process.env.CLIENT_SECRET}}"
+      placement: body
+    resourceOwner:
+      username: admin
+      password: p
+    tokenConfig:
+      id: credentials
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: true
+      autoRefreshToken: false
 
 docs:
-  content: Gaeste lesen.
+  content: Gaeste lesen. Den Token holt sich der Ordner selbst als `admin`.
   type: text/markdown

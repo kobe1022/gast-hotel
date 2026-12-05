@@ -13,9 +13,11 @@ export const typeDefs = /* GraphQL */ `
         gaeste(input: SuchParameterInput): [Gast!]!
     }
 
-    "Gäste neu anlegen und Tokens anfordern"
+    "Gäste neu anlegen, ändern und löschen, Tokens anfordern"
     type Mutation {
         create(input: GastNeuInput!): CreatePayload!
+        update(input: GastUpdateInput!): UpdatePayload!
+        delete(id: ID!): DeletePayload!
         token(username: String!, password: String!): TokenPayload!
     }
 
@@ -59,6 +61,16 @@ export const typeDefs = /* GraphQL */ `
         id: ID!
     }
 
+    "Neue Versionsnummer nach erfolgreichem Aendern"
+    type UpdatePayload {
+        version: Int!
+    }
+
+    "Flag, ob das Loeschen durchgefuehrt wurde"
+    type DeletePayload {
+        success: Boolean!
+    }
+
     "Access- und Refresh-Token einschliesslich Ablauf-Zeitstempel"
     type TokenPayload {
         access_token: String!
@@ -92,6 +104,19 @@ export const typeDefs = /* GraphQL */ `
         username: String!
         adresse: AdresseInput!
         buchungen: [BuchungInput!]!
+    }
+
+    "Daten zum Aendern eines Gastes (ohne Adresse und Buchungen)"
+    input GastUpdateInput {
+        id: ID!
+        version: Int!
+        vorname: String!
+        nachname: String!
+        email: String!
+        treuestufe: Int!
+        hasNewsletter: Boolean!
+        geburtsdatum: String!
+        homepage: String
     }
 
     "Adresse eines neuen Gastes"

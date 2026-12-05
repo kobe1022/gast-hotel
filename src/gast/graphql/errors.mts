@@ -1,4 +1,9 @@
-import { EmailExistsError, NotFoundError } from '../service/errors.mts';
+import {
+    EmailExistsError,
+    NotFoundError,
+    VersionInvalidError,
+    VersionOutdatedError,
+} from '../service/errors.mts';
 import { GraphQLError } from 'graphql';
 import { UnauthorizedError } from '../../security/errors.mts';
 import { getLogger } from '../../logger/logger.mts';
@@ -17,6 +22,8 @@ export const toGraphQLError = (err: unknown) => {
     if (
         err instanceof NotFoundError ||
         err instanceof EmailExistsError ||
+        err instanceof VersionInvalidError ||
+        err instanceof VersionOutdatedError ||
         (err instanceof Error && err.name === 'ZodError')
     ) {
         return createError((err as Error).message, 'BAD_USER_INPUT');

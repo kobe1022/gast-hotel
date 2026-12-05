@@ -35,3 +35,20 @@ export type GastNeuInput = Readonly<Record<string, unknown>> & {
 export type CreatePayload = {
     readonly id: ID;
 };
+
+// -----------------------------------------------------------------------------
+// A e n d e r n   u n d   L o e s c h e n
+// -----------------------------------------------------------------------------
+export type GastUpdateInput = Readonly<Record<string, unknown>> & {
+    readonly id: string;
+    readonly version: number;
+    readonly homepage?: string | null;
+};
+
+export type UpdatePayload = {
+    readonly version: number;
+};
+
+export type DeletePayload = {
+    readonly success: boolean;
+};

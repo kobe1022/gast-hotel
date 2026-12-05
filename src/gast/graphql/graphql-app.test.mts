@@ -3,14 +3,18 @@ import { NotFoundError } from '../service/errors.mts';
 import { app } from '../../app.mts';
 
 // Hoisting: wird an den (Datei-) Anfang verschoben
-const { findByIdMock, findMock, insertMock, verifyMock } = vi.hoisted(() => {
-    return {
-        findByIdMock: vi.fn<(id: number) => Promise<unknown>>(),
-        findMock: vi.fn<(suchparameter: unknown, pageable: unknown) => Promise<unknown>>(),
-        insertMock: vi.fn<(gast: unknown) => Promise<number>>(),
-        verifyMock: vi.fn<(token: string) => Promise<unknown>>(),
-    };
-});
+const { deleteMock, findByIdMock, findMock, insertMock, updateMock, verifyMock } = vi.hoisted(
+    () => {
+        return {
+            deleteMock: vi.fn<(id: number) => Promise<boolean>>(),
+            updateMock: vi.fn<(id: number, gast: unknown, version: string) => Promise<number>>(),
+            findByIdMock: vi.fn<(id: number) => Promise<unknown>>(),
+            findMock: vi.fn<(suchparameter: unknown, pageable: unknown) => Promise<unknown>>(),
+            insertMock: vi.fn<(gast: unknown) => Promise<number>>(),
+            verifyMock: vi.fn<(token: string) => Promise<unknown>>(),
+        };
+    },
+);
 
 // vi.mock() bewirkt Hoisting
 vi.mock(
@@ -23,7 +27,12 @@ vi.mock(
 );
 vi.mock(
     import('../service/gast-write-service.mts'),
-    () => ({ insert: insertMock }) as unknown as typeof import('../service/gast-write-service.mts'),
+    () =>
+        ({
+            insert: insertMock,
+            update: updateMock,
+            deleteFn: deleteMock,
+        }) as unknown as typeof import('../service/gast-write-service.mts'),
 );
 vi.mock(
     import('../../security/token-verify.mts'),
@@ -65,6 +74,16 @@ const rolle = (name: string) => {
 };
 
 const ID_NEU = 80;
+const ID_GEAENDERT = 20;
+
+const AENDERN = `mutation {
+    update(input: {
+        id: "20", version: 0, vorname: "Lena", nachname: "Becker",
+        email: "lena@example.com", treuestufe: 3, hasNewsletter: false,
+        geburtsdatum: "1992-03-15"
+    }) { version }
+}`;
+const LOESCHEN = 'mutation { delete(id: "20") { success } }';
 
 // oxlint-disable-next-line max-lines-per-function
 describe('graphql', () => {
@@ -74,10 +93,11 @@ describe('graphql', () => {
 
     test('Gast zur ID', async () => {
         // given
+        verifyMock.mockResolvedValueOnce(rolle('gast'));
         findByIdMock.mockResolvedValueOnce({ id: 20, nachname: 'Becker' });
 
         // when
-        const { data } = await graphql('{ gast(id: "20") { id nachname } }');
+        const { data } = await graphql('{ gast(id: "20") { id nachname } }', 'Bearer a.b.c');
 
         // then
         expect(data).toStrictEqual({ gast: { id: '20', nachname: 'Becker' } });
@@ -85,10 +105,11 @@ describe('graphql', () => {
 
     test.each(['999999', 'xy', '20abc'])('BAD_USER_INPUT zur ID %s', async (id) => {
         // given
+        verifyMock.mockResolvedValueOnce(rolle('gast'));
         findByIdMock.mockRejectedValueOnce(new NotFoundError('Kein Gast'));
 
         // when
-        const { errors } = await graphql(`{ gast(id: "${id}") { id } }`);
+        const { errors } = await graphql(`{ gast(id: "${id}") { id } }`, 'Bearer a.b.c');
 
         // then
         expect(errors?.[0]?.extensions.code).toBe('BAD_USER_INPUT');
@@ -96,10 +117,14 @@ describe('graphql', () => {
 
     test('Suchparameter werden an den Service gegeben', async () => {
         // given
+        verifyMock.mockResolvedValueOnce(rolle('gast'));
         findMock.mockResolvedValueOnce({ content: [], totalElements: 0 });
 
         // when
-        await graphql('{ gaeste(input: {treuestufe: 2, hasNewsletter: true}) { id } }');
+        await graphql(
+            '{ gaeste(input: {treuestufe: 2, hasNewsletter: true}) { id } }',
+            'Bearer a.b.c',
+        );
 
         // then
         expect(findMock).toHaveBeenCalledWith(
@@ -150,12 +175,64 @@ describe('graphql', () => {
         expect(insertMock).not.toHaveBeenCalled();
     });
 
+    test('Aendern mit der Rolle admin', async () => {
+        // given
+        verifyMock.mockResolvedValueOnce(rolle('admin'));
+        updateMock.mockResolvedValueOnce(1);
+
+        // when
+        const { data } = await graphql(AENDERN, 'Bearer a.b.c');
+
+        // then
+        expect(data).toStrictEqual({ update: { version: 1 } });
+        expect(updateMock).toHaveBeenCalledWith(ID_GEAENDERT, expect.anything(), '"0"');
+    });
+
+    test('Loeschen mit der Rolle admin', async () => {
+        // given
+        verifyMock.mockResolvedValueOnce(rolle('admin'));
+        deleteMock.mockResolvedValueOnce(true);
+
+        // when
+        const { data } = await graphql(LOESCHEN, 'Bearer a.b.c');
+
+        // then
+        expect(data).toStrictEqual({ delete: { success: true } });
+    });
+
+    test.each([AENDERN, LOESCHEN])('FORBIDDEN mit der Rolle gast', async (mutation) => {
+        // given
+        verifyMock.mockResolvedValueOnce(rolle('gast'));
+
+        // when
+        const { errors } = await graphql(mutation, 'Bearer a.b.c');
+
+        // then
+        expect(errors?.[0]?.extensions.code).toBe('FORBIDDEN');
+        expect(updateMock).not.toHaveBeenCalled();
+        expect(deleteMock).not.toHaveBeenCalled();
+    });
+
+    test.each(['{ gast(id: "20") { email } }', '{ gaeste { email } }'])(
+        'Lesen ohne Token: %s',
+        async (query) => {
+            // when
+            const { errors } = await graphql(query);
+
+            // then
+            expect(errors?.[0]?.extensions.code).toBe('UNAUTHENTICATED');
+            expect(findByIdMock).not.toHaveBeenCalled();
+            expect(findMock).not.toHaveBeenCalled();
+        },
+    );
+
     test('interne Fehler verraten keine Details', async () => {
         // given
+        verifyMock.mockResolvedValueOnce(rolle('gast'));
         findByIdMock.mockRejectedValueOnce(new Error('geheim'));
 
         // when
-        const { errors } = await graphql('{ gast(id: "20") { id } }');
+        const { errors } = await graphql('{ gast(id: "20") { id } }', 'Bearer a.b.c');
 
         // then
         expect(errors?.[0]?.message).toBe('Interner Fehler');

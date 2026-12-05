@@ -1,0 +1,47 @@
+info:
+  name: Gast 30 mit alter Versionsnummer aendern
+  type: graphql
+  seq: 11
+
+graphql:
+  method: POST
+  url: "{{graphqlUrl}}"
+  headers:
+    - name: Accept
+      value: application/graphql-response+json
+  body:
+    query: |-
+      mutation {
+        update(
+          input: {
+            id: "30"
+            version: 0
+            vorname: "Jonas"
+            nachname: "Becker"
+            email: "jonas.becker@acme.edu"
+            treuestufe: 4
+            hasNewsletter: false
+            geburtsdatum: "1992-03-15"
+          }
+        ) {
+          version
+        }
+      }
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: 200
+    - expression: res.body.errors[0].extensions.code
+      operator: eq
+      value: BAD_USER_INPUT
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -3,19 +3,19 @@ import { type SuchParameterInput, toSuchparameter } from './types.mts';
 import { find, findById } from '../service/gast-service.mts';
 import { NotFoundError } from '../service/errors.mts';
 import { getLogger } from '../../logger/logger.mts';
+import { parseId } from '../service/parse-id.mts';
 import { toGraphQLError } from './errors.mts';
 
 const logger = getLogger('query-handler');
 
-const ID_PATTERN = /^[1-9]\d{0,8}$/u;
-
 export const gastHandler = async (id: string) => {
     logger.debug('gastHandler: id=%s', id);
     try {
-        if (!ID_PATTERN.test(id)) {
+        const idNumber = parseId(id);
+        if (idNumber === undefined) {
             throw new NotFoundError(`Kein Gast mit ID ${id}`);
         }
-        return await findById(Number.parseInt(id, 10));
+        return await findById(idNumber);
     } catch (err) {
         throw toGraphQLError(err);
     }

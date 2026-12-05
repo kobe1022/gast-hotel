@@ -28,8 +28,6 @@ export default defineConfig({
                     name: 'integration',
                     environment: 'node',
                     include: ['test/integration/**/*.test.mts'],
-                    // die Integrationstests fuer GraphQL folgen noch, die Dateien sind leer
-                    exclude: ['test/integration/graphql/**'],
                     globalSetup: ['test/integration/setup.global.mts'],
                     // alle Dateien benutzen dieselbe DB: nacheinander ausfuehren
                     fileParallelism: false,
