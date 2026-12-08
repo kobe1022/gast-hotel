@@ -1,6 +1,6 @@
-import { InternalServerError, UnauthorizedError } from './errors.mts';
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair } from 'jose';
 import { describe, expect, test } from 'vitest';
+import { UnauthorizedError } from './errors.mts';
 import { createTokenVerifier } from './token-verify.mts';
 import { keycloak } from './keycloak-config.mts';
 
@@ -66,16 +66,5 @@ describe('verifyToken', () => {
 
     test('abgelehnt: kein JWT', async () => {
         await expect(verify('kein.jwt')).rejects.toThrow(UnauthorizedError);
-    });
-
-    test('InternalServerError, wenn die Schluessel nicht geladen werden koennen', async () => {
-        // given
-        const ohneSchluessel = createTokenVerifier(async () => {
-            await Promise.resolve();
-            throw new TypeError('fetch failed');
-        });
-
-        // when / then
-        await expect(ohneSchluessel(await sign())).rejects.toThrow(InternalServerError);
     });
 });

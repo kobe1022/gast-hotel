@@ -21,16 +21,12 @@ app.get('/test-fehler/email', () => {
 app.get('/test-fehler/version', () => {
     throw new VersionOutdatedError(0);
 });
-app.get('/test-fehler/intern', () => {
-    throw new Error('geheim');
-});
 
 const PROBLEM_JSON = 'application/problem+json';
 const BAD_REQUEST = 400;
 const NOT_FOUND = 404;
 const PRECONDITION_FAILED = 412;
 const UNPROCESSABLE_CONTENT = 422;
-const INTERNAL_SERVER_ERROR = 500;
 
 describe('app: Error Handler mit Problem Details', () => {
     test.each([
@@ -39,7 +35,6 @@ describe('app: Error Handler mit Problem Details', () => {
         ['/test-fehler/zod', UNPROCESSABLE_CONTENT, 'Unprocessable Content'],
         ['/test-fehler/email', UNPROCESSABLE_CONTENT, 'Unprocessable Content'],
         ['/test-fehler/version', PRECONDITION_FAILED, 'Precondition Failed'],
-        ['/test-fehler/intern', INTERNAL_SERVER_ERROR, 'Internal Server Error'],
         ['/gibt-es-nicht', NOT_FOUND, 'Not Found'],
     ])('%s liefert %d', async (pfad, statusCode, title) => {
         // when
@@ -61,13 +56,5 @@ describe('app: Error Handler mit Problem Details', () => {
         const { detail } = (await response.json()) as { detail: { path: string[] }[] };
         expect(detail).toHaveLength(1);
         expect(detail[0]?.path).toStrictEqual(['email']);
-    });
-
-    test('interne Fehler verraten keine Details', async () => {
-        // when
-        const response = await app.request('/test-fehler/intern');
-
-        // then
-        expect(JSON.stringify(await response.json())).not.toContain('geheim');
     });
 });

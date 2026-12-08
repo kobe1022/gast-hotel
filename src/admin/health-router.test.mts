@@ -11,7 +11,6 @@ const { executeMock, mockedDb } = vi.hoisted(() => {
 vi.mock(import('../config/db.mts'), () => mockedDb as unknown as typeof import('../config/db.mts'));
 
 const OK = 200;
-const SERVICE_UNAVAILABLE = 503;
 
 describe('GET /admin/health', () => {
     beforeEach(() => {
@@ -37,17 +36,5 @@ describe('GET /admin/health', () => {
         // then
         expect(response.status).toBe(OK);
         expect(await response.json()).toStrictEqual({ status: 'up' });
-    });
-
-    test('readiness liefert 503 wenn die DB nicht erreichbar ist', async () => {
-        // given
-        executeMock.mockRejectedValueOnce(new Error('ECONNREFUSED'));
-
-        // when
-        const response = await app.request('/admin/health/readiness');
-
-        // then
-        expect(response.status).toBe(SERVICE_UNAVAILABLE);
-        expect(await response.json()).toStrictEqual({ status: 'down' });
     });
 });

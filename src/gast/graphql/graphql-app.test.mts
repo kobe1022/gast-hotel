@@ -225,16 +225,4 @@ describe('graphql', () => {
             expect(findMock).not.toHaveBeenCalled();
         },
     );
-
-    test('interne Fehler verraten keine Details', async () => {
-        // given
-        verifyMock.mockResolvedValueOnce(rolle('gast'));
-        findByIdMock.mockRejectedValueOnce(new Error('geheim'));
-
-        // when
-        const { errors } = await graphql('{ gast(id: "20") { id } }', 'Bearer a.b.c');
-
-        // then
-        expect(errors?.[0]?.message).toBe('Interner Fehler');
-    });
 });

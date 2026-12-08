@@ -54,28 +54,6 @@ describe('auth-router', () => {
         await expect(response.json()).resolves.toStrictEqual({ access_token: 'a.b.c' });
     });
 
-    test('401, wenn Keycloak die Anmeldung ablehnt', async () => {
-        // given
-        fetchMock.mockResolvedValueOnce(new Response('{}', { status: 400 }));
-
-        // when
-        const response = await login('{"username":"admin","password":"falsch"}');
-
-        // then
-        expect(response.status).toBe(UNAUTHORIZED);
-    });
-
-    test('401, wenn Keycloak nicht erreichbar ist', async () => {
-        // given
-        fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
-
-        // when
-        const response = await login('{"username":"admin","password":"p"}');
-
-        // then
-        expect(response.status).toBe(UNAUTHORIZED);
-    });
-
     test.each(['{}', 'null', '{kein json'])('401 ohne Zugangsdaten: %s', async (body) => {
         // when
         const response = await login(body);

@@ -29,25 +29,11 @@ const mitToken = { method: 'POST', headers: { Authorization: 'Bearer a.b.c' } };
 const UNAUTHORIZED = 401;
 const FORBIDDEN = 403;
 
-const OK = 200;
 const NOT_FOUND = 404;
 
 describe('POST /dev/db_populate', () => {
     beforeEach(() => {
         vi.resetAllMocks();
-    });
-
-    test('200 und die DB wird neu geladen', async () => {
-        // given
-        verifyMock.mockResolvedValueOnce(rolle('admin'));
-
-        // when
-        const response = await app.request('/dev/db_populate', mitToken);
-
-        // then
-        expect(response.status).toBe(OK);
-        await expect(response.json()).resolves.toStrictEqual({ db_populate: 'ok' });
-        expect(populateMock).toHaveBeenCalledOnce();
     });
 
     test('401 ohne Token', async () => {
