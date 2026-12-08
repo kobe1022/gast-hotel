@@ -101,6 +101,9 @@ const ConfigSchema = z.object({
                     'FEHLER: CLIENT_SECRET in .env setzen',
             ),
         audience: z.array(z.string()).default(['account']),
+        // Aussteller in Tokens, die z.B. Bruno ueber die Adresse ausserhalb von
+        // Docker holt (https://localhost:8843/realms/python)
+        issuerExtern: z.url().optional(),
     }),
 
     mail: z.object({

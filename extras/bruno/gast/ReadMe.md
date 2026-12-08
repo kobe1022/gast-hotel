@@ -52,8 +52,8 @@ aendern` hat der Gast die Version 1, nach `Gast 70 loeschen` gibt es diesen Gast
 mehr. Auch die Mutationen in `GraphQL/Mutation admin` ändern Daten. Vor einem weiteren
 Durchlauf deshalb `Dev/DB neu laden` aufrufen. Bei einem Durchlauf der ganzen Collection
 geschieht das nach den REST-Aufrufen, aber nicht nach GraphQL. Der Server muss dafür
-mit `NODE_ENV=development` laufen und `populate = true` im Abschnitt `[db]` von
-`src/config/config.toml` haben.
+`populate = true` im Abschnitt `[db]` seiner `config.toml` haben (lokal
+`src/config/config.toml`, in Docker `extras/compose/gast/config.toml`).
 
 Ohne Oberfläche läuft die Collection so:
 

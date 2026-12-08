@@ -7,7 +7,7 @@ die Node-Module `os` oder `fs` und das `window`-Objekt.
 
 ## Start des zu testenden Applikationsservers
 
-PostgreSQL und Keycloak müssen laufen und der Appserver mit `NODE_ENV=development`, weil
+PostgreSQL und Keycloak müssen laufen und der Appserver mit `populate = true` in `config.toml`, weil
 zu Beginn des Lasttests die DB neu geladen wird. Um die Ergebnisse nicht durch viele
 Logausgaben zu verfälschen, sollten in `src/config/config.toml` der Log-Level `debug`
 und das "Pretty Printing" abgeschaltet werden.

@@ -11,8 +11,12 @@ Gestartet werden der Appserver, PostgreSQL, Keycloak und der Mailserver Mailpit.
 
    ```text
    DB_PASSWORD=<Passwort des DB-Benutzers gast>
+   DB_ADMIN_PASSWORD=<Passwort des DB-Benutzers postgres>
    CLIENT_SECRET=<Client Secret von python-client>
    ```
+
+   Mit `populate = true` in `config.toml` laedt der Server bei jedem Start die
+   Testdaten neu. Dafuer braucht er `DB_ADMIN_PASSWORD`.
 
    außerdem `src/config/tls/key.pem` mit `certificate.crt` und
    `src/config/postgresql/server.crt`, siehe ReadMe im Projektverzeichnis.

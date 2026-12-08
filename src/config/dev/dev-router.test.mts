@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { app } from '../../app.mts';
-import { isPopulateAllowed } from './populate-allowed.mts';
 
 // Hoisting: wird an den (Datei-) Anfang verschoben
 const { populateMock } = vi.hoisted(() => {
@@ -79,19 +78,5 @@ describe('POST /dev/db_populate', () => {
         // then
         expect(response.status).toBe(NOT_FOUND);
         expect(populateMock).not.toHaveBeenCalled();
-    });
-});
-
-describe('isPopulateAllowed', () => {
-    test.each(['development', 'test'] as const)('erlaubt bei NODE_ENV=%s', (nodeEnv) => {
-        expect(isPopulateAllowed(nodeEnv, true)).toBe(true);
-    });
-
-    test.each(['production', 'PRODUCTION'] as const)('verboten bei NODE_ENV=%s', (nodeEnv) => {
-        expect(isPopulateAllowed(nodeEnv, true)).toBe(false);
-    });
-
-    test('verboten ohne db.populate', () => {
-        expect(isPopulateAllowed('development', false)).toBe(false);
     });
 });

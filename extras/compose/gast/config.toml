@@ -12,12 +12,16 @@ cert = "/certs/server.crt"
 poolMax = 5
 poolIdleTimeoutMillis = 30000
 poolConnectionTimeoutMillis = 5000
-# kein Neuladen der Testdaten im Betrieb
-populate = false
+# Wie im Projekt hotel: Testdaten beim Start neu laden und Neuladen ueber
+# /dev/db_populate (nur Rolle admin) erlauben. Fuer echten Betrieb auf false setzen.
+# Braucht DB_ADMIN_PASSWORD in .env.
+populate = true
 
 [keycloak]
 host = "keycloak"
 port = 8443
+# Tokens, die Bruno direkt ueber https://localhost:8843 holt
+issuerExtern = "https://localhost:8843/realms/python"
 
 [mail]
 host = "mail"

@@ -34,6 +34,23 @@ describe('verifyToken', () => {
         expect(payload['preferred_username']).toBe('admin');
     });
 
+    test.each(['https://keycloak:8443/realms/python', 'https://localhost:8843/realms/python'])(
+        'interner und externer Aussteller werden akzeptiert: %s',
+        async (issuer) => {
+            // given
+            const mitExtern = createTokenVerifier(
+                createLocalJWKSet({ keys: [{ ...(await exportJWK(publicKey)), alg: 'RS256' }] }),
+                ['https://keycloak:8443/realms/python', 'https://localhost:8843/realms/python'],
+            );
+
+            // when
+            const payload = await mitExtern(await sign({ issuer }));
+
+            // then
+            expect(payload['preferred_username']).toBe('admin');
+        },
+    );
+
     test.each<[string, Optionen]>([
         ['abgelaufen', { ablauf: '-1m' }],
         ['falscher Aussteller', { issuer: 'https://localhost:8843/realms/anders' }],

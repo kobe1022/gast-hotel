@@ -26,6 +26,6 @@ request:
 
 docs:
   content: >-
-    Nur für die Entwicklung (NODE_ENV=development oder test und db.populate = true):
+    Nur mit db.populate = true in config.toml (wie im Projekt hotel):
     Testdaten neu laden. Dabei gehen alle Änderungen verloren.
   type: text/markdown

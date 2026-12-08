@@ -16,14 +16,15 @@ const algorithms = ['RS256'];
 /**
  * Eine Prüffunktion für Tokens erzeugen.
  * @param keys Öffentliche Schlüssel, mit denen die Signatur geprüft wird
+ * @param issuers Zulässige Aussteller
  */
 export const createTokenVerifier =
-    (keys: JWTVerifyGetKey) =>
+    (keys: JWTVerifyGetKey, issuers: readonly string[] = keycloak.issuers) =>
     async (token: string): Promise<JWTPayload> => {
         try {
             // exp und nbf werden implizit geprüft
             const { payload } = await jwtVerify(token, keys, {
-                issuer: keycloak.issuer,
+                issuer: [...issuers],
                 audience: keycloak.audience,
                 algorithms,
                 requiredClaims: ['exp'],
